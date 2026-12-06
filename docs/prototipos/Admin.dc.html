@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Changuito – Panel de administración</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.bp{transition:background .15s}.bp:hover{background:#06401F !important}
+.bs:hover{background:#F0E6DA !important}
+.nv:hover{background:rgba(255,255,255,.08) !important}
+.row:hover{background:#FBF8F3}
+.in{box-sizing:border-box;width:100%;height:44px;border:1px solid #DED2C4;border-radius:10px;background:#FFFFFF;font-size:14px;font-family:Inter,sans-serif;color:#243129;padding:0 12px}
+.in:focus{outline:2px solid #085A2E;outline-offset:1px}
+</style>
+</helmet>
+<div style="min-height: 960px; background: #F7F3EE; font-family: Inter, sans-serif; color: #243129; display: flex; flex-wrap: wrap; position: relative">
+  <nav aria-label="Administración" style="flex: 1 1 230px; max-width: 100%; background: #243129; padding: 22px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 8px 18px">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E7B466" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M2 3h3l2.7 12.3a1 1 0 0 0 1 .7h9.6a1 1 0 0 0 1-.8L21 7H6"></path></svg>
+      <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 19px; color: #FFFFFF">Changuito</span>
+      <span style="background: #E7B466; color: #3A2A08; font-size: 10px; font-weight: 700; border-radius: 5px; padding: 2px 6px">ADMIN</span>
+    </div>
+    <sc-for list="{{menu}}" as="m" hint-placeholder-count="6">
+      <button type="button" class="nv" onClick="{{m.go}}" aria-current="{{m.cur}}" style="{{m.style}}">
+        <span>{{m.label}}</span>
+        <sc-if value="{{m.hasBadge}}" hint-placeholder-val="{{ false }}"><span style="background: #DD6E3D; color: #1F1208; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px">{{m.badge}}</span></sc-if>
+      </button>
+    </sc-for>
+    <a href="Listas.dc.html" style="margin-top: 16px; padding: 10px 12px; font-size: 13px; color: #E7B466; text-decoration: none">← Volver a la app</a>
+  </nav>
+
+  <main style="flex: 999 1 600px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 12px; font-weight: 600; color: #56625A; letter-spacing: .05em">PANEL DE ADMINISTRACIÓN</span>
+        <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 28px; font-weight: 800">{{title}}</h1>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center">
+        <sc-if value="{{hasCreate}}" hint-placeholder-val="{{ false }}">
+          <button type="button" class="bp" onClick="{{openForm}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #085A2E; color: #FFFFFF; font-weight: 700; font-size: 14px; font-family: Inter, sans-serif; cursor: pointer">+ {{createLabel}}</button>
+        </sc-if>
+        <span style="width: 40px; height: 40px; border-radius: 20px; background: #085A2E; color: #FFFFFF; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center" aria-label="Administrador: Ana Ríos">AR</span>
+      </div>
+    </div>
+
+    <sc-if value="{{isDash}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px">
+          <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+            <div style="background: #FFFFFF; border: 1px solid #DED2C4; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 13px; color: #56625A">{{k.label}}</span>
+              <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 30px; font-weight: 800; color: {{k.color}}">{{k.value}}</span>
+              <span style="font-size: 12px; color: #56625A">{{k.hint}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <section style="background: #FFFFFF; border: 1px solid #DED2C4; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0 0 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 800">Actividad reciente</h2>
+          <sc-for list="{{activity}}" as="a" hint-placeholder-count="5">
+            <div style="display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #EEE5DA; font-size: 14px">
+              <span style="width: 10px; height: 10px; border-radius: 5px; background: {{a.dot}}; flex: none"></span>
+              <span style="flex: 1">{{a.text}}</span>
+              <span style="font-size: 12px; color: #56625A; white-space: nowrap">{{a.time}}</span>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isTable}}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #DED2C4; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between">
+          <div style="flex: 1 1 260px; max-width: 360px"><label for="aq" style="position: absolute; left: -9999px">Buscar</label><input id="aq" class="in" type="search" placeholder="{{searchPh}}" value="{{query}}" onInput="{{onSearch}}"></div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="{{f.style}}">{{f.label}}</button></sc-for>
+          </div>
+        </div>
+        <div style="overflow-x: auto">
+          <div style="min-width: 760px; display: flex; flex-direction: column">
+            <div style="display: grid; grid-template-columns: {{cols}}; gap: 12px; padding: 0 8px 10px; border-bottom: 1px solid #DED2C4; font-size: 12px; font-weight: 600; color: #56625A">
+              <sc-for list="{{heads}}" as="h" hint-placeholder-count="5"><span>{{h}}</span></sc-for>
+            </div>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+              <div class="row" style="display: grid; grid-template-columns: {{cols}}; gap: 12px; align-items: center; padding: 12px 8px; border-bottom: 1px solid #EEE5DA; font-size: 14px">
+                <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="4"><span style="{{c.style}}">{{c.text}}</span></sc-for>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                  <sc-for list="{{r.actions}}" as="b" hint-placeholder-count="2"><button type="button" onClick="{{b.go}}" style="{{b.style}}">{{b.label}}</button></sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><span style="text-align: center; padding: 24px; color: #56625A; font-size: 14px">No hay registros con ese filtro.</span></sc-if>
+      </section>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; right: 24px; bottom: 24px; background: #243129; color: #FFFFFF; border-radius: 12px; padding: 14px 18px; font-size: 14px; max-width: 360px">{{toastText}}</div>
+  </sc-if>
+
+  <sc-if value="{{formOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; background: rgba(36,49,41,.5); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div role="dialog" aria-modal="true" aria-labelledby="af-t" style="background: #FFFFFF; border-radius: 18px; padding: 26px; width: 100%; max-width: 560px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="af-t" style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 21px; font-weight: 800">{{formTitle}}</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{fields}}" as="fd" hint-placeholder-count="6">
+            <div style="display: flex; flex-direction: column; gap: 6px; grid-column: {{fd.span}}"><label for="{{fd.id}}" style="font-size: 13px; font-weight: 600">{{fd.label}}</label><input id="{{fd.id}}" class="in" placeholder="{{fd.ph}}" value="{{fd.val}}"></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap">
+          <button type="button" class="bs" onClick="{{closeForm}}" style="height: 44px; padding: 0 16px; border: 1px solid #DED2C4; border-radius: 10px; background: #FFFFFF; color: #243129; font-weight: 600; font-size: 14px; font-family: Inter, sans-serif; cursor: pointer">Cancelar</button>
+          <button type="button" class="bp" onClick="{{saveForm}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #085A2E; color: #FFFFFF; font-weight: 700; font-size: 14px; font-family: Inter, sans-serif; cursor: pointer">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { sec: 'dash', query: '', filter: 'Todos', form: null, toast: '',
+      reports: [
+        { id: 1, prod: 'Yerba mate con palo 1 kg', store: 'Mayorista Norte · Ruta 12', pub: '$2.150', sug: '$2.050', desc: 'Precio en góndola con oferta', user: 'lucia.r', date: 'hoy 10:02', st: 'Pendiente' },
+        { id: 2, prod: 'Pan lactal 550 g', store: 'Almacén Don José · San Benito', pub: 'Sin precio', sug: '$2.300', desc: 'No figuraba en la app', user: 'martin_g', date: 'hoy 08:47', st: 'Pendiente' },
+        { id: 3, prod: 'Aceite de girasol 1,5 L', store: 'Hiper Costanera · Costanera Sur', pub: '$3.400', sug: '$3.290', desc: '', user: 'sofi.p', date: 'ayer', st: 'Pendiente' },
+        { id: 4, prod: 'Leche entera 1 L', store: 'Súper Centro · Centro', pub: '$1.390', sug: '$1.290', desc: 'Ticket del 2/12', user: 'diego.a', date: '2 dic.', st: 'Aceptado' },
+        { id: 5, prod: 'Detergente 750 ml', store: 'Súper Centro · Centro', pub: '$1.950', sug: '$950', desc: 'Error de tipeo?', user: 'nico_v', date: '1 dic.', st: 'Rechazado' }
+      ],
+      users: [
+        { name: 'Ana Ríos', mail: 'ana.rios@correo.com', role: 'Administrador', since: 'mar. 2026', lists: 3 },
+        { name: 'Lucía Romero', mail: 'lucia.r@correo.com', role: 'Usuario', since: 'jun. 2026', lists: 7 },
+        { name: 'Martín Gómez', mail: 'martin_g@correo.com', role: 'Usuario', since: 'ago. 2026', lists: 2 },
+        { name: 'Sofía Paz', mail: 'sofi.p@correo.com', role: 'Usuario', since: 'oct. 2026', lists: 5 }
+      ] };
+  }
+  renderVals() {
+    const s = this.state;
+    const badge = (bg, fg) => 'justify-self: start; background: ' + bg + '; color: ' + fg + '; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 3px 8px; white-space: nowrap';
+    const pill = 'justify-self: start; border: 1px solid #DED2C4; color: #56625A; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; white-space: nowrap';
+    const strong = 'font-weight: 600', muted = 'color: #56625A; font-size: 13px', plain = '';
+    const btn = 'height: 34px; padding: 0 10px; border: 1px solid #DED2C4; border-radius: 8px; background: #FFFFFF; color: #085A2E; font-weight: 600; font-size: 13px; font-family: Inter, sans-serif; cursor: pointer';
+    const btnOk = 'height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: #085A2E; color: #FFFFFF; font-weight: 600; font-size: 13px; font-family: Inter, sans-serif; cursor: pointer';
+    const btnNo = 'height: 34px; padding: 0 10px; border: 1.5px solid #A9461A; border-radius: 8px; background: #FFFFFF; color: #A9461A; font-weight: 600; font-size: 13px; font-family: Inter, sans-serif; cursor: pointer';
+    const edit = (title) => ({ label: 'Editar', style: btn, go: () => this.setState({ form: title }) });
+    const del = (what) => ({ label: 'Eliminar', style: btnNo, go: () => this.setState({ toast: what + ' dado de baja (borrado lógico)' }) });
+    const pending = s.reports.filter(r => r.st === 'Pendiente').length;
+    const stBadge = st => st === 'Pendiente' ? badge('#E7B466', '#3A2A08') : st === 'Aceptado' ? badge('#085A2E', '#FFFFFF') : badge('#F3DCD1', '#7A3212');
+    const setSt = (id, st) => this.setState({ reports: s.reports.map(r => r.id === id ? { ...r, st } : r),
+      toast: st === 'Aceptado' ? 'Reporte aceptado: se creó un precio nuevo en borrador con origen «Sugerencia aceptada».' : 'Reporte rechazado. El precio publicado no cambia.' });
+
+    const secs = {
+      dash: { label: 'Dashboard general', title: 'Dashboard general' },
+      prod: { label: 'Productos', title: 'Gestión de productos', create: 'Nuevo producto', ph: 'Buscar producto o marca…', filters: ['Todos', 'Almacén', 'Lácteos', 'Bebidas', 'Limpieza'], fKey: 3,
+        cols: 'minmax(0, 2.2fr) 1fr 1fr 0.8fr 0.9fr 1.4fr', heads: ['Producto', 'Marca', 'Categoría', 'Unidad', 'Precios', 'Acciones'],
+        fields: [['Nombre', 'Yerba mate con palo 1 kg', '1 / -1'], ['Marca', 'Don Rulo'], ['Categoría', 'Almacén'], ['Unidad de medida', 'kilo'], ['URL de la imagen', 'https://…'], ['Descripción', 'Yerba elaborada con palo…', '1 / -1']],
+        data: [['Yerba mate con palo 1 kg', 'Don Rulo', 'Almacén', 'kilo', '5 comercios'], ['Aceite de girasol 1,5 L', 'Litoral', 'Almacén', 'litro', '4 comercios'], ['Leche entera 1 L', 'La Ñandé', 'Lácteos', 'litro', '6 comercios'], ['Gaseosa cola 2,25 L', 'Pomelo Sur', 'Bebidas', 'litro', '6 comercios'], ['Detergente 750 ml', 'Brillo', 'Limpieza', 'litro', '3 comercios']],
+        styles: [strong, plain, plain, muted, muted], acts: r => [edit('Editar producto'), del('Producto')] },
+      cat: { label: 'Categorías', title: 'Categorías de productos', create: 'Nueva categoría', ph: 'Buscar categoría…', fKey: 2,
+        cols: 'minmax(0, 1fr) minmax(0, 2.4fr) 0.8fr 1.4fr', heads: ['Categoría', 'Descripción', 'Productos', 'Acciones'],
+        fields: [['Nombre', 'Almacén', '1 / -1'], ['Descripción', 'Aceites, fideos, arroz, infusiones', '1 / -1']],
+        data: [['Almacén', 'Aceites, fideos, arroz, infusiones', '148'], ['Lácteos', 'Leches, quesos, yogures', '54'], ['Bebidas', 'Gaseosas, aguas, jugos', '61'], ['Limpieza', 'Detergentes, lavandina, desinfectantes', '79']],
+        styles: [strong, muted, plain], acts: r => [edit('Editar categoría'), del('Categoría')] },
+      sup: { label: 'Supermercados', title: 'Gestión de supermercados', create: 'Nuevo supermercado', ph: 'Buscar supermercado o sucursal…', filters: ['Todos', 'API', 'Web scraping', 'Carga manual'], fKey: 3,
+        cols: 'minmax(0, 1.5fr) minmax(0, 1.8fr) 1fr 1.1fr 1fr 1.4fr', heads: ['Supermercado', 'Sucursal y dirección', 'Zona', 'Fuente de datos', 'Horario hoy', 'Acciones'],
+        fields: [['Nombre', 'Súper Centro'], ['Zona', 'Centro'], ['Calle', 'Av. 3 de Abril'], ['Altura', '1250'], ['Latitud', '-27.4692'], ['Longitud', '-58.8306'], ['Abre', '08:00'], ['Cierra', '21:30'], ['Fuente de datos', 'API'], ['URL del sitio', 'https://…']],
+        data: [['Súper Centro', 'Centro · Av. 3 de Abril 1250', 'Centro', 'API', '08:00–21:30'], ['Mayorista Norte', 'Ruta 12 km 1030', 'B° Industrial', 'Web scraping', '07:30–20:00'], ['Hiper Costanera', 'Av. Costanera 3400', 'Costanera Sur', 'Carga manual', '08:00–22:00'], ['Almacén Don José', 'Junín 2140', 'San Benito', 'Carga manual', '08:00–21:00']],
+        styles: [strong, plain, plain, pill, muted], acts: r => [edit('Editar supermercado'), del('Supermercado')] },
+      price: { label: 'Precios', title: 'Gestión de precios', create: 'Cargar precio', ph: 'Buscar producto o comercio…', filters: ['Todos', 'Publicado', 'Borrador'], fKey: 5,
+        cols: 'minmax(0, 1.8fr) minmax(0, 1.4fr) 0.8fr 1.2fr 0.9fr 0.9fr 1.2fr', heads: ['Producto', 'Supermercado · sucursal', 'Valor', 'Fuente', 'Actualizado', 'Estado', 'Acciones'],
+        fields: [['Producto', 'Yerba mate con palo 1 kg', '1 / -1'], ['Supermercado y sucursal', 'Súper Centro · Centro', '1 / -1'], ['Valor', '$4.180'], ['Cantidad de la presentación', '1 (kg)']],
+        data: [['Yerba mate con palo 1 kg', 'Súper Centro · Centro', '$4.180', 'API', 'hoy 09:15', 'Publicado'], ['Yerba mate con palo 1 kg', 'Mayorista Norte · Ruta 12', '$2.150', 'Web scraping', 'hoy 06:00', 'Borrador'], ['Aceite de girasol 1,5 L', 'Hiper Costanera · Costanera', '$3.400', 'Carga manual', 'ayer', 'Publicado'], ['Leche entera 1 L', 'Súper Centro · Centro', '$1.290', 'Sugerencia aceptada', '2 dic.', 'Borrador']],
+        styles: [strong, plain, strong, pill, muted, null], acts: r => [edit('Editar precio'), r[5] === 'Borrador' ? { label: 'Publicar', style: btnOk, go: () => this.setState({ toast: 'Precio publicado: ya lo ven los usuarios.' }) } : null].filter(Boolean) },
+      rep: { label: 'Reportes', title: 'Gestión de reportes', ph: 'Buscar producto o usuario…', filters: ['Todos', 'Pendiente', 'Aceptado', 'Rechazado'],
+        cols: 'minmax(0, 1.6fr) minmax(0, 1.5fr) 0.8fr 0.8fr minmax(0, 1.4fr) 0.9fr 1.6fr', heads: ['Producto', 'Supermercado · sucursal', 'Publicado', 'Sugerido', 'Descripción', 'Estado', 'Acciones'] },
+      usr: { label: 'Usuarios', title: 'Gestión de usuarios', ph: 'Buscar por nombre o correo…', filters: ['Todos', 'Administrador', 'Usuario'],
+        cols: 'minmax(0, 1.4fr) minmax(0, 1.8fr) 1fr 0.9fr 0.7fr 1.4fr', heads: ['Nombre', 'Correo', 'Rol', 'Alta', 'Listas', 'Acciones'] }
+    };
+    const cur = secs[s.sec];
+    const menu = Object.keys(secs).map(k => ({ label: secs[k].label, cur: k === s.sec ? 'page' : 'false', hasBadge: k === 'rep' && pending > 0, badge: pending,
+      go: () => this.setState({ sec: k, query: '', filter: 'Todos' }),
+      style: 'display: flex; justify-content: space-between; align-items: center; text-align: left; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; font-family: Inter, sans-serif; font-size: 14px; cursor: pointer; ' + (k === s.sec ? 'background: #085A2E; color: #FFFFFF; font-weight: 700' : 'background: transparent; color: #E9E2D8; font-weight: 500') }));
+
+    const q = s.query.trim().toLowerCase();
+    let rows = [];
+    if (cur.data) {
+      rows = cur.data.filter(d => (s.filter === 'Todos' || d[cur.fKey === 5 ? 5 : cur.fKey === 3 && s.sec === 'sup' ? 3 : 2] === s.filter) && (!q || d.join(' ').toLowerCase().includes(q)))
+        .map(d => ({ cells: d.map((t, i) => ({ text: t, style: cur.styles[i] === null ? (t === 'Publicado' ? badge('#085A2E', '#FFFFFF') : badge('#E7B466', '#3A2A08')) : cur.styles[i] })), actions: cur.acts(d) }));
+    } else if (s.sec === 'rep') {
+      rows = s.reports.filter(r => (s.filter === 'Todos' || r.st === s.filter) && (!q || (r.prod + r.user).toLowerCase().includes(q))).map(r => ({
+        cells: [{ text: r.prod, style: strong }, { text: r.store, style: muted }, { text: r.pub, style: plain }, { text: r.sug, style: badge('#E7B466', '#3A2A08') }, { text: (r.desc || '—') + ' · ' + r.user + ', ' + r.date, style: muted }, { text: r.st, style: stBadge(r.st) }],
+        actions: r.st === 'Pendiente' ? [{ label: 'Aceptar', style: btnOk, go: () => setSt(r.id, 'Aceptado') }, { label: 'Rechazar', style: btnNo, go: () => setSt(r.id, 'Rechazado') }] : [] }));
+    } else if (s.sec === 'usr') {
+      rows = s.users.filter(u => (s.filter === 'Todos' || u.role === s.filter) && (!q || (u.name + u.mail).toLowerCase().includes(q))).map(u => ({
+        cells: [{ text: u.name, style: strong }, { text: u.mail, style: muted }, { text: u.role, style: u.role === 'Administrador' ? badge('#085A2E', '#FFFFFF') : badge('#F0E6DA', '#243129') }, { text: u.since, style: muted }, { text: String(u.lists), style: plain }],
+        actions: [{ label: u.role === 'Administrador' ? 'Quitar admin' : 'Hacer admin', style: btn, go: () => this.setState({ users: s.users.map(x => x.mail === u.mail ? { ...x, role: u.role === 'Administrador' ? 'Usuario' : 'Administrador' } : x), toast: 'Rol de ' + u.name + ' actualizado.' }) }] }));
+    }
+    const fOn = 'height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: #085A2E; color: #FFFFFF; font-weight: 600; font-size: 13px; font-family: Inter, sans-serif; cursor: pointer';
+    const fOff = 'height: 36px; padding: 0 12px; border: 1px solid #DED2C4; border-radius: 999px; background: #FFFFFF; color: #243129; font-weight: 500; font-size: 13px; font-family: Inter, sans-serif; cursor: pointer';
+    const formSec = s.form ? (s.form.includes('producto') ? secs.prod : s.form.includes('categoría') ? secs.cat : s.form.includes('supermercado') ? secs.sup : secs.price) : null;
+    return {
+      menu, title: cur.title, isDash: s.sec === 'dash', isTable: s.sec !== 'dash',
+      hasCreate: !!cur.create, createLabel: cur.create || '', openForm: () => this.setState({ form: cur.create }),
+      kpis: [
+        { label: 'Usuarios registrados', value: '1.248', hint: '+36 esta semana', color: '#243129' },
+        { label: 'Productos', value: '342', hint: 'en 12 categorías', color: '#243129' },
+        { label: 'Supermercados · sucursales', value: '6 · 14', hint: '3 con API, 2 con scraping', color: '#085A2E' },
+        { label: 'Reportes pendientes', value: String(pending), hint: 'Revisar en Reportes', color: '#A9461A' }
+      ],
+      activity: [
+        { dot: '#E7B466', text: 'lucia.r reportó un precio de Yerba mate en Mayorista Norte', time: 'hace 8 min' },
+        { dot: '#085A2E', text: 'Se publicaron 14 precios de Súper Centro (API)', time: 'hace 2 h' },
+        { dot: '#A9461A', text: 'El scraping de Mayorista Norte falló en 2 productos', time: 'hoy 06:02' },
+        { dot: '#085A2E', text: 'Ana Ríos aceptó el reporte de Leche entera 1 L', time: 'ayer' },
+        { dot: '#E7B466', text: 'Nuevo supermercado: Autoservicio El Paso', time: '1 dic.' }
+      ],
+      searchPh: cur.ph || '', query: s.query, onSearch: e => this.setState({ query: e.target.value }),
+      filters: (cur.filters || []).map(f => ({ label: f, on: f === s.filter, style: f === s.filter ? fOn : fOff, pick: () => this.setState({ filter: f }) })),
+      cols: cur.cols || '1fr', heads: cur.heads || [], rows, noRows: s.sec !== 'dash' && rows.length === 0,
+      toast: !!s.toast, toastText: s.toast,
+      formOpen: !!s.form, formTitle: s.form || '',
+      fields: formSec ? formSec.fields.map((f, i) => ({ id: 'f' + i, label: f[0], ph: f[1], val: s.form.startsWith('Editar') ? f[1] : '', span: f[2] || 'auto' })) : [],
+      closeForm: () => this.setState({ form: null }), saveForm: () => this.setState({ form: null, toast: 'Cambios guardados.' })
+    };
+  }
+}
+</script>
+</body>
+</html>
