@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Changuito – Comparar precios</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#085A2E;text-decoration:none}
+.bp{transition:background .15s}.bp:hover{background:#06401F !important}
+.bs:hover{background:#F0E6DA !important}
+.sc{transition:border-color .15s,box-shadow .15s}.sc:hover{box-shadow:0 6px 20px rgba(8,90,46,.10)}
+.in{box-sizing:border-box;width:100%;border:1px solid #DED2C4;border-radius:12px;background:#FFFFFF;font-size:15px;font-family:Inter,sans-serif;color:#243129;padding:12px 14px}
+.in:focus{outline:2px solid #085A2E;outline-offset:1px}
+</style>
+</helmet>
+<div style="min-height: 1150px; background: #F0E6DA; font-family: Inter, sans-serif; color: #243129; position: relative">
+  <dc-import name="Nav" active="listas" hint-size="100%,72px"></dc-import>
+  <main style="max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; display: flex; flex-direction: column; gap: 20px">
+    <a href="Lista.dc.html" style="font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#085A2E" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Cena familiar</a>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 30px; font-weight: 800">Comparación de precios</h1>
+        <span style="font-size: 14px; color: #56625A">4 productos · 7 unidades · ordenado de menor a mayor precio total</span>
+      </div>
+      <div role="tablist" style="display: flex; background: #E6D8C6; border-radius: 12px; padding: 4px">
+        <button type="button" role="tab" aria-selected="{{byStore}}" onClick="{{toStore}}" style="{{tabA}}">Por sucursal</button>
+        <button type="button" role="tab" aria-selected="{{byProduct}}" onClick="{{toProduct}}" style="{{tabB}}">Producto por producto</button>
+      </div>
+    </div>
+
+    <sc-if value="{{byStore}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <sc-for list="{{stores}}" as="s" hint-placeholder-count="4">
+            <button type="button" class="sc" onClick="{{s.pick}}" aria-pressed="{{s.sel}}" style="{{s.card}}">
+              <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap">
+                <span style="font-size: 12px; font-weight: 700; color: #56625A">{{s.pos}}°</span>
+                <sc-if value="{{s.best}}" hint-placeholder-val="{{ false }}"><span style="background: #085A2E; color: #FFFFFF; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 4px 8px">MÁS ECONÓMICO</span></sc-if>
+                <sc-if value="{{s.partial}}" hint-placeholder-val="{{ false }}"><span style="border: 1.5px solid #A9461A; color: #A9461A; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 3px 7px">COMPARACIÓN PARCIAL</span></sc-if>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 10px">
+                <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                  <span style="font-weight: 700; font-size: 17px">{{s.name}}</span>
+                  <span style="font-size: 13px; color: #56625A">{{s.branch}}</span>
+                </div>
+                <span style="{{s.totalStyle}}">{{s.total}}</span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: #56625A; align-items: center">
+                <span style="font-weight: 600; color: {{s.availColor}}">{{s.avail}}</span><span>Actualizado {{s.date}}</span>
+                <sc-if value="{{s.hasSaving}}" hint-placeholder-val="{{ false }}"><span style="background: #DD6E3D; color: #1F1208; font-weight: 700; border-radius: 6px; padding: 3px 7px">Ahorrás {{s.saving}}</span></sc-if>
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <sc-for list="{{s.sources}}" as="src" hint-placeholder-count="2"><span style="border: 1px solid #DED2C4; color: #56625A; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px">{{src}}</span></sc-for>
+              </div>
+            </button>
+          </sc-for>
+        </div>
+
+        <section style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DED2C4; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800">{{sel.name}}</h2>
+              <span style="font-size: 13px; color: #56625A">{{sel.branch}} · precios actualizados {{sel.date}}</span>
+            </div>
+            <a href="Mapa.dc.html" class="bs" style="height: 40px; padding: 0 14px; border: 1px solid #DED2C4; border-radius: 10px; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#085A2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>Ver en el mapa</a>
+          </div>
+          <sc-if value="{{sel.partial}}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="background: #FBEDE6; border: 1px solid #E9B9A2; color: #7A3212; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.45">Esta sucursal no tiene precio para {{sel.missing}} producto(s). El total es parcial y no incluye esos productos.</div>
+          </sc-if>
+          <div style="overflow-x: auto">
+            <div style="min-width: 640px; display: flex; flex-direction: column">
+              <div style="display: grid; grid-template-columns: 52px minmax(0, 2.2fr) 0.6fr 1.2fr 1fr 1.3fr 1.3fr; gap: 10px; padding: 0 0 10px; border-bottom: 1px solid #DED2C4; font-size: 12px; font-weight: 600; color: #56625A">
+                <span></span><span>Producto</span><span>Cant.</span><span>Precio unitario</span><span>Subtotal</span><span>Fuente</span><span></span>
+              </div>
+              <sc-for list="{{sel.rows}}" as="r" hint-placeholder-count="4">
+                <div style="display: grid; grid-template-columns: 52px minmax(0, 2.2fr) 0.6fr 1.2fr 1fr 1.3fr 1.3fr; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #EEE5DA; font-size: 14px">
+                  <div style="width: 40px; height: 40px; border-radius: 8px; background: #F0E6DA; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #56625A">Foto</div>
+                  <span style="font-weight: 600">{{r.name}}</span>
+                  <span>{{r.qty}}</span>
+                  <span style="color: {{r.priceColor}}; font-weight: {{r.priceWeight}}">{{r.unit}}</span>
+                  <span style="font-weight: 700">{{r.sub}}</span>
+                  <span><sc-if value="{{r.has}}" hint-placeholder-val="{{ true }}"><span style="border: 1px solid #DED2C4; color: #56625A; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; white-space: nowrap">{{r.src}}</span></sc-if></span>
+                  <span><sc-if value="{{r.has}}" hint-placeholder-val="{{ true }}"><button type="button" class="bs" onClick="{{r.report}}" style="height: 34px; padding: 0 10px; border: 1px solid #DED2C4; border-radius: 8px; background: #FFFFFF; color: #085A2E; font-weight: 600; font-size: 13px; font-family: Inter, sans-serif; cursor: pointer; white-space: nowrap">Reportar precio</button></sc-if></span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: flex-end; align-items: baseline; gap: 12px; padding-top: 4px">
+            <span style="font-size: 15px; font-weight: 600">{{sel.totalLabel}}</span>
+            <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 26px; font-weight: 800; color: #085A2E">{{sel.total}}</span>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{byProduct}}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #DED2C4; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 14px; color: #56625A">Precio unitario de cada producto en cada sucursal. En verde, el más barato.</span>
+        <div style="overflow-x: auto">
+          <div style="min-width: 720px; display: flex; flex-direction: column">
+            <div style="display: grid; grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #DED2C4; font-size: 12px; font-weight: 600; color: #56625A">
+              <span>Producto</span><sc-for list="{{storeHeads}}" as="h" hint-placeholder-count="4"><span>{{h}}</span></sc-for>
+            </div>
+            <sc-for list="{{matrix}}" as="m" hint-placeholder-count="4">
+              <div style="display: grid; grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px 0; border-bottom: 1px solid #EEE5DA; font-size: 14px; align-items: center">
+                <span style="font-weight: 600">{{m.name}}</span>
+                <sc-for list="{{m.cells}}" as="c" hint-placeholder-count="4"><span style="{{c.style}}">{{c.text}}</span></sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{modal}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; background: rgba(36,49,41,.45); display: flex; align-items: center; justify-content: center; padding: 16px">
+      <div role="dialog" aria-modal="true" aria-labelledby="rp-t" style="background: #FFFFFF; border-radius: 18px; padding: 28px; width: 100%; max-width: 480px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <sc-if value="{{formStep}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <h2 id="rp-t" style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800">Reportar precio</h2>
+            <div style="background: #F0E6DA; border-radius: 12px; padding: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px">
+              <div style="display: flex; flex-direction: column; gap: 2px"><span style="color: #56625A">Producto</span><span style="font-weight: 700">{{rep.name}}</span></div>
+              <div style="display: flex; flex-direction: column; gap: 2px"><span style="color: #56625A">Precio publicado</span><span style="font-weight: 700">{{rep.unit}}</span></div>
+              <div style="display: flex; flex-direction: column; gap: 2px"><span style="color: #56625A">Supermercado</span><span style="font-weight: 700">{{sel.name}}</span></div>
+              <div style="display: flex; flex-direction: column; gap: 2px"><span style="color: #56625A">Sucursal</span><span style="font-weight: 700">{{sel.branch}}</span></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="np" style="font-size: 13px; font-weight: 600">Precio que viste en el comercio</label><input id="np" class="in" inputmode="decimal" placeholder="$ 0"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="nd" style="font-size: 13px; font-weight: 600">Comentario (opcional)</label><textarea id="nd" class="in" rows="3" placeholder="Ej.: estaba en la góndola con oferta 2x1" style="resize: vertical"></textarea></div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap">
+              <button type="button" class="bs" onClick="{{close}}" style="height: 46px; padding: 0 18px; border: 1px solid #DED2C4; border-radius: 10px; background: #FFFFFF; color: #243129; font-weight: 600; font-size: 14px; font-family: Inter, sans-serif; cursor: pointer">Cancelar</button>
+              <button type="button" class="bp" onClick="{{send}}" style="height: 46px; padding: 0 18px; border: 0; border-radius: 10px; background: #085A2E; color: #FFFFFF; font-weight: 700; font-size: 14px; font-family: Inter, sans-serif; cursor: pointer">Enviar reporte</button>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{doneStep}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center">
+            <div style="width: 56px; height: 56px; border-radius: 28px; background: #085A2E; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></div>
+            <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800">¡Gracias por tu reporte!</h2>
+            <p style="margin: 0; font-size: 14px; color: #56625A; line-height: 1.5">Un administrador lo va a revisar. Si se acepta, el precio se actualiza para todos.</p>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 13px">
+              <span style="background: #E7B466; color: #3A2A08; font-weight: 700; border-radius: 6px; padding: 4px 8px">Estado: Pendiente</span>
+              <span style="color: #56625A">Enviado hoy 18:52 por Martina G.</span>
+            </div>
+            <button type="button" class="bp" onClick="{{close}}" style="height: 46px; padding: 0 22px; border: 0; border-radius: 10px; background: #085A2E; color: #FFFFFF; font-weight: 700; font-size: 14px; font-family: Inter, sans-serif; cursor: pointer">Listo</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { view: 'store', sel: 0, rep: null, step: 'form' }; }
+  renderVals() {
+    const fmt = n => '$' + n.toLocaleString('es-AR');
+    const prods = [ { name: 'Aceite de girasol 1,5 L', qty: 1 }, { name: 'Fideos tirabuzón 500 g', qty: 3 }, { name: 'Queso cremoso 500 g', qty: 1 }, { name: 'Gaseosa cola 2,25 L', qty: 2 } ];
+    const raw = [
+      { name: 'Súper Centro', branch: 'Sucursal Centro · Av. 3 de Abril 1250', date: 'hoy 09:15', p: [[3250, 'API'], [980, 'API'], [5400, 'Carga manual'], [2480, 'API']] },
+      { name: 'Mayorista Norte', branch: 'Sucursal Ruta 12 · Barrio Industrial', date: 'hoy 06:00', p: [[3100, 'Web scraping'], [1050, 'Web scraping'], [5600, 'Web scraping'], [2550, 'Web scraping']] },
+      { name: 'Hiper Costanera', branch: 'Sucursal Costanera Sur', date: 'ayer 19:12', p: [[3400, 'Carga manual'], [1020, 'Sugerencia aceptada'], null, [2390, 'Carga manual']] },
+      { name: 'Almacén Don José', branch: 'San Benito · Junín 2140', date: '3 dic.', p: [[3500, 'Carga manual'], [1100, 'Carga manual'], null, null] }
+    ];
+    const stores = raw.map(s => { const total = s.p.reduce((a, x, i) => a + (x ? x[0] * prods[i].qty : 0), 0); const have = s.p.filter(Boolean).length; return { ...s, total, have, partial: have < prods.length }; });
+    stores.sort((a, b) => (a.partial - b.partial) || (a.total - b.total));
+    const maxFull = Math.max(...stores.filter(s => !s.partial).map(s => s.total));
+    const cards = stores.map((s, i) => { const sel = i === this.state.sel; const best = i === 0 && !s.partial; return {
+      ...s, pos: i + 1, sel, best, total: fmt(s.total),
+      avail: s.have + ' de ' + prods.length + ' productos con precio', availColor: s.partial ? '#A9461A' : '#085A2E',
+      hasSaving: best, saving: fmt(maxFull - s.total),
+      sources: [...new Set(s.p.filter(Boolean).map(x => x[1]))],
+      pick: () => this.setState({ sel: i }),
+      totalStyle: "font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 22px; color: " + (best ? '#085A2E' : '#243129'),
+      card: 'text-align: left; font-family: Inter, sans-serif; color: #243129; cursor: pointer; background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border: ' + (sel ? '2px solid #085A2E' : '1px solid #DED2C4')
+    }; });
+    const cur = stores[this.state.sel];
+    const rows = prods.map((pr, i) => { const x = cur.p[i]; return x
+      ? { name: pr.name, qty: pr.qty, has: true, unit: fmt(x[0]), sub: fmt(x[0] * pr.qty), src: x[1], priceColor: '#243129', priceWeight: '500', report: () => this.setState({ rep: { name: pr.name, unit: fmt(x[0]) }, step: 'form' }) }
+      : { name: pr.name, qty: pr.qty, has: false, unit: 'Sin precio disponible', sub: '—', src: '', priceColor: '#A9461A', priceWeight: '600', report: null }; });
+    const matrix = prods.map((pr, i) => { const vals = stores.map(s => s.p[i] ? s.p[i][0] : null); const min = Math.min(...vals.filter(v => v !== null)); return {
+      name: pr.name, cells: vals.map(v => v === null ? { text: 'Sin precio', style: 'color: #A9461A; font-weight: 600; font-size: 13px' } : { text: fmt(v), style: v === min ? 'color: #085A2E; font-weight: 800' : 'color: #243129' }) }; });
+    const on = 'height: 40px; padding: 0 16px; border: 0; border-radius: 9px; background: #FFFFFF; color: #085A2E; font-weight: 700; font-size: 14px; font-family: Inter, sans-serif; cursor: pointer';
+    const off = 'height: 40px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; color: #3E4A42; font-weight: 500; font-size: 14px; font-family: Inter, sans-serif; cursor: pointer';
+    const byStore = this.state.view === 'store';
+    return {
+      byStore, byProduct: !byStore, tabA: byStore ? on : off, tabB: byStore ? off : on,
+      toStore: () => this.setState({ view: 'store' }), toProduct: () => this.setState({ view: 'product' }),
+      stores: cards,
+      sel: { name: cur.name, branch: cur.branch, date: cur.date, partial: cur.partial, missing: prods.length - cur.have, rows, total: fmt(cur.total), totalLabel: cur.partial ? 'Total parcial' : 'Total de la compra' },
+      storeHeads: stores.map(s => s.name), matrix,
+      modal: !!this.state.rep, rep: this.state.rep || { name: '', unit: '' },
+      formStep: this.state.step === 'form', doneStep: this.state.step === 'done',
+      send: () => this.setState({ step: 'done' }), close: () => this.setState({ rep: null, step: 'form' })
+    };
+  }
+}
+</script>
+</body>
+</html>
