@@ -19,3 +19,19 @@ export const initialRegisterState: RegisterState = {
   errors: {},
   values: { name: "", lastName: "", age: "", email: "" },
 };
+
+export type LoginField = "email" | "password";
+
+export type LoginState = {
+  ok: boolean;
+  message?: string;
+  errors: Partial<Record<LoginField, string>>;
+  values: { email: string; remember: boolean };
+  redirectTo?: string;
+};
+
+export const initialLoginState: LoginState = {
+  ok: false,
+  errors: {},
+  values: { email: "", remember: true },
+};
