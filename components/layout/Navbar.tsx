@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useFormStatus } from "react-dom";
+import { logoutAction } from "@/app/actions/logout";
 
 const links = [
   { href: "/listas", label: "Mis listas" },
@@ -24,27 +26,49 @@ export default function Navbar() {
           <span className="font-titulo text-xl font-extrabold">Changuito</span>
         </Link>
 
-        <nav aria-label="Principal" className="flex flex-wrap gap-1">
-          {links.map((link) => {
-            const active = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={`flex h-11 items-center rounded-lg px-3 text-sm transition-colors ${
-                  active
-                    ? "bg-crema font-bold text-verde"
-                    : "font-medium text-crema hover:bg-white/10"
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <div className="flex flex-wrap items-center gap-1">
+          <nav aria-label="Principal" className="flex flex-wrap gap-1">
+            {links.map((link) => {
+              const active = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex h-11 items-center rounded-lg px-3 text-sm transition-colors ${
+                    active
+                      ? "bg-crema font-bold text-verde"
+                      : "font-medium text-crema hover:bg-white/10"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <form action={logoutAction}>
+            <LogoutButton />
+          </form>
+        </div>
       </div>
     </header>
+  );
+}
+
+function LogoutButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending}
+      className="flex h-11 items-center gap-2 rounded-lg border border-crema/40 px-3 text-sm font-medium text-crema transition-colors hover:bg-white/10 disabled:cursor-wait disabled:opacity-70">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        <path d="m16 17 5-5-5-5" />
+        <path d="M21 12H9" />
+      </svg>
+      {pending ? "Saliendo…" : "Cerrar sesión"}
+    </button>
   );
 }
 
@@ -57,4 +81,4 @@ function CartIcon() {
       <path d="M2 3h3l2.7 12.3a1 1 0 0 0 1 .7h9.6a1 1 0 0 0 1-.8L21 7H6" />
     </svg>
   );
-}
+}

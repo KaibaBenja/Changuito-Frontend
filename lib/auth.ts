@@ -62,3 +62,8 @@ export async function loginWithCredentials(email: string, password: string, reme
   if (!token) throw new Error("El backend no devolvió un token al iniciar sesión.");
   await saveSession(token, remember);
 }
+
+/** Cierra la sesión borrando la cookie del token. */
+export async function deleteSession() {
+  (await cookies()).delete(TOKEN_COOKIE);
+}
