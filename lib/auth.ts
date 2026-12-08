@@ -36,19 +36,23 @@ function tokenExpiration(token: string): Date {
   return new Date(Date.now() + SEVEN_DAYS_MS);
 }
 
-/** Guarda el JWT en una cookie httpOnly (el navegador no lo puede leer con JavaScript). */
-export async function saveSession(token: string) {
+/**
+ * Guarda el JWT en una cookie httpOnly (el navegador no lo puede leer con JavaScript).
+ * remember = true: la cookie dura lo mismo que el token.
+ * remember = false: la cookie se borra al cerrar el navegador.
+ */
+export async function saveSession(token: string, remember = true) {
   (await cookies()).set(TOKEN_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    expires: tokenExpiration(token),
+    ...(remember ? { expires: tokenExpiration(token) } : {}),
   });
 }
 
 /** Inicia sesión en el backend y guarda el token. Lanza ApiError si falla. */
-export async function loginWithCredentials(email: string, password: string) {
+export async function loginWithCredentials(email: string, password: string, remember = true) {
   const data = await apiFetch(AUTH_ROUTES.login, {
     method: "POST",
     json: { email, password },
@@ -56,5 +60,5 @@ export async function loginWithCredentials(email: string, password: string) {
   });
   const token = extractToken(data);
   if (!token) throw new Error("El backend no devolvió un token al iniciar sesión.");
-  await saveSession(token);
+  await saveSession(token, remember);
 }
