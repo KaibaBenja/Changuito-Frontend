@@ -9,7 +9,7 @@ const links = [
   { href: "/listas", label: "Mis listas" },
   { href: "/listas/nueva", label: "Crear lista" },
   { href: "/mapa", label: "Mapa" },
-  { href: "/perfil", label: "Perfil" },
+  { href: "/mi-cuenta", label: "Mi cuenta" },
 ];
 
 export default function Navbar() {
