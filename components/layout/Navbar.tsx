@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { logoutAction } from "@/app/actions/logout";
+import { useUser } from "@/components/providers/UserProvider";
 
 const links = [
   { href: "/listas", label: "Mis listas" },
@@ -47,12 +49,33 @@ export default function Navbar() {
             })}
           </nav>
 
+          <Suspense fallback={null}>
+            <UserBadge />
+          </Suspense>
+
           <form action={logoutAction}>
             <LogoutButton />
           </form>
         </div>
       </div>
     </header>
+  );
+}
+
+function UserBadge() {
+  const user = useUser();
+  if (!user) return null;
+  const initials = `${user.name.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
+  return (
+    <Link href="/mi-cuenta" title={`${user.name} ${user.lastName}`}
+      className="ml-1 flex h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-crema hover:bg-white/10">
+      <span aria-hidden="true"
+        className="grid size-8 place-items-center rounded-full bg-mostaza text-xs font-extrabold text-verde">
+        {initials}
+      </span>
+      <span className="hidden sm:inline">Hola, {user.name}</span>
+      <span className="sr-only sm:hidden">Cuenta de {user.name}</span>
+    </Link>
   );
 }
 

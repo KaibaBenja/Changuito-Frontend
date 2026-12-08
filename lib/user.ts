@@ -52,3 +52,16 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
     throw error;
   }
 });
+
+/**
+ * Igual que getCurrentUser, pero devuelve null si no hay sesión o si falla,
+ * en vez de redirigir. Lo usa el estado global (UserProvider) en el layout.
+ */
+export const getOptionalUser = cache(async (): Promise<CurrentUser | null> => {
+  if (!(await getToken())) return null;
+  try {
+    return await getCurrentUser();
+  } catch {
+    return null;
+  }
+});
