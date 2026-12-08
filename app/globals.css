@@ -60,3 +60,75 @@ body {
   .cart-happy-eyes, .cart-closed-in, .cart-blink.cart-eyes-open { animation: none; }
   .cart-eyes-close, .cart-eyes-fade, .cart-eyes-shut, .cart-eyes-fade-fast { display: none; }
 }
+
+/* ---------- Animaciones de las vistas (mismo estilo que Changuito) ---------- */
+/* Entrada suave: sube un poco y aparece */
+.appear { animation: appear .45s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* Tarjetas de listas: entran escalonadas y se elevan al pasar el mouse */
+.list-card {
+  animation: appear .45s cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: calc(120ms + var(--i, 0) * 60ms);
+}
+.list-card > article { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.list-card > article:hover {
+  transform: translateY(-3px);
+  border-color: #085A2E;
+  box-shadow: 0 10px 24px rgba(8, 90, 46, .12);
+}
+.list-card-icon { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.list-card > article:hover .list-card-icon { transform: rotate(-8deg) scale(1.08); }
+.list-card-out { animation: card-out .26s ease-in forwards; }
+
+/* Botón principal: pequeño rebote al pasar el mouse */
+.btn-pop { transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), background-color .15s; }
+.btn-pop:hover { transform: translateY(-2px); }
+.btn-pop:active { transform: translateY(0) scale(.98); }
+
+/* Modal: el fondo se oscurece y la tarjeta aparece con un pequeño salto */
+.modal::backdrop { background: rgba(36, 49, 41, .45); animation: fade-in .2s ease both; }
+.modal[open] { animation: modal-in .28s cubic-bezier(.2, .9, .3, 1.2) both; }
+.modal[data-closing] { animation: modal-out .18s ease-in both; }
+.modal[data-closing]::backdrop { animation: fade-out .18s ease-in both; }
+
+/* Aviso inferior */
+.toast { animation: toast-in .35s cubic-bezier(.2, .9, .3, 1.2) both; }
+
+@keyframes appear { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@keyframes card-out { to { opacity: 0; transform: scale(.92); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+@keyframes modal-out { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 16px); } to { transform: translate(-50%, 0); } }
+.toast { transform: translateX(-50%); }
+
+/* ---------- Detalle de lista, comparación y mapa ---------- */
+/* Fila nueva en la lista de productos */
+.row-in { animation: appear .3s cubic-bezier(.2, .8, .2, 1) both; }
+/* Barras (presupuesto, calificaciones) que crecen al aparecer */
+.bar-grow { animation: bar-grow .6s ease-out both; transform-origin: left; transition: width .4s ease; }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+
+/* Marcadores del mapa (Leaflet) */
+.store-marker {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50% 50% 50% 4px; transform: rotate(-45deg);
+  background: #085A2E; color: #fff; border: 2px solid #fff;
+  box-shadow: 0 4px 10px rgba(8, 90, 46, .35);
+  transition: background-color .2s, transform .2s;
+}
+.store-marker svg { transform: rotate(45deg); }
+.store-marker--active { background: #DD6E3D; transform: rotate(-45deg) scale(1.15); }
+.user-marker {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #DD6E3D; border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(221, 110, 61, .25);
+}
+.leaflet-container { font-family: var(--font-inter), sans-serif; }
+
+@media (prefers-reduced-motion: reduce) {
+  .appear, .list-card, .list-card-out, .modal[open], .modal[data-closing], .modal::backdrop, .toast, .row-in, .bar-grow { animation: none; }
+  .list-card > article, .list-card-icon, .btn-pop { transition: none; }
+  .list-card > article:hover, .btn-pop:hover { transform: none; }
+}

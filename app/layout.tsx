@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Navbar from "@/components/layout/Navbar";
@@ -21,11 +22,14 @@ export default function RootLayout({
     <html lang="es" className={`${inter.variable} ${jakarta.variable}`}>
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <UserProvider userPromise={getOptionalUser()}>
-          <Navbar />
+          {/* Suspense: en rutas dinámicas (/listas/[id], /comercios/[id]) la ruta recién se conoce al pedirla */}
+          <Suspense fallback={<div aria-hidden="true" className="h-[68px] bg-verde" />}>
+            <Navbar />
+          </Suspense>
           <div className="flex flex-1 flex-col">{children}</div>
           <Footer />
         </UserProvider>
       </body>
     </html>
   );
-}
+}
