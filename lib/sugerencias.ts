@@ -21,6 +21,6 @@ const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString
 
 export const SAMPLE_SUGGESTIONS: Suggestion[] = [
   { id: "s1", priceId: "p1-r1", newValue: 3600, description: "Cambió el precio en la góndola.", status: SUGGESTION_STATUS.pending, createdAt: daysAgo(1) },
-  { id: "s2", priceId: "p9-r1", newValue: 1320, description: null, status: SUGGESTION_STATUS.approved, createdAt: daysAgo(4) },
+  { id: "s2", priceId: "p9-r1", newValue: 1480, description: null, status: SUGGESTION_STATUS.approved, createdAt: daysAgo(4) },
   { id: "s3", priceId: "p13-r4", newValue: 2500, description: "Había una promo 2x1.", status: SUGGESTION_STATUS.rejected, createdAt: daysAgo(9) },
 ];

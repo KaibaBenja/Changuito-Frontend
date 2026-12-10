@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { publishPrice } from "@/app/actions/prices";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { SUGGESTION_BADGE, SuggestionBadge } from "@/components/sugerencias/SuggestionBadge";
 import { setSuggestionStatus, useSuggestions } from "@/hooks/useSuggestions";
@@ -18,6 +19,7 @@ export function ReportsTable({ products, prices, retails }: {
   const [status, setStatus] = useState<SuggestionStatus | null>(SUGGESTION_STATUS.pending);
   const [query, setQuery] = useState("");
   const [toast, showToast] = useToast();
+  const [saving, startTransition] = useTransition();
 
   if (!suggestions) {
     return <span aria-busy="true" aria-label="Cargando los reportes" className="h-72 animate-pulse rounded-2xl bg-white/70" />;
@@ -35,10 +37,20 @@ export function ReportsTable({ products, prices, retails }: {
     return [{ suggestion, price, product, retail }];
   });
 
-  function resolve(id: string, next: SuggestionStatus, productName: string) {
-    // Con el backend: PUT /reports/{id} con { status, description } desde un Server Action
-    setSuggestionStatus(id, next);
-    showToast(`Sugerencia de ${productName} ${next === SUGGESTION_STATUS.approved ? "aceptada" : "rechazada"}`);
+  // Con el backend: PUT /reports/{id} con { status, description } desde un Server Action
+  function approve(id: string, priceId: string, value: number, productName: string) {
+    startTransition(async () => {
+      // Primero el precio: si falla, la sugerencia sigue pendiente y se puede reintentar
+      const { ok } = await publishPrice(priceId, value).catch(() => ({ ok: false }));
+      if (!ok) return showToast("No se pudo actualizar el precio. Probá de nuevo.");
+      setSuggestionStatus(id, SUGGESTION_STATUS.approved);
+      showToast(`Precio de ${productName} actualizado a ${formatPrice(value)}`);
+    });
+  }
+
+  function reject(id: string, productName: string) {
+    setSuggestionStatus(id, SUGGESTION_STATUS.rejected);
+    showToast(`Sugerencia de ${productName} rechazada`);
   }
 
   const chip = (active: boolean) =>
@@ -93,12 +105,14 @@ export function ReportsTable({ products, prices, retails }: {
                   <td className="px-2 py-3">
                     {suggestion.status === SUGGESTION_STATUS.pending && (
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => resolve(suggestion.id, SUGGESTION_STATUS.approved, product.name)}
+                        <button type="button" disabled={saving}
+                          onClick={() => approve(suggestion.id, price.id, suggestion.newValue, product.name)}
                           aria-label={`Aceptar sugerencia de ${product.name} en ${retail.name}`}
-                          className="h-9 rounded-[10px] bg-verde px-3 text-xs font-bold text-white hover:bg-verde-oscuro">Aceptar</button>
-                        <button type="button" onClick={() => resolve(suggestion.id, SUGGESTION_STATUS.rejected, product.name)}
+                          className="h-9 rounded-[10px] bg-verde px-3 text-xs font-bold text-white hover:bg-verde-oscuro disabled:opacity-60">Aceptar</button>
+                        <button type="button" disabled={saving}
+                          onClick={() => reject(suggestion.id, product.name)}
                           aria-label={`Rechazar sugerencia de ${product.name} en ${retail.name}`}
-                          className="h-9 rounded-[10px] border border-naranja-texto px-3 text-xs font-bold text-naranja-texto hover:bg-naranja/10">Rechazar</button>
+                          className="h-9 rounded-[10px] border border-naranja-texto px-3 text-xs font-bold text-naranja-texto hover:bg-naranja/10 disabled:opacity-60">Rechazar</button>
                       </div>
                     )}
                   </td>

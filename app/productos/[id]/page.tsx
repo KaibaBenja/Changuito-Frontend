@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { OfferList } from "@/components/productos/OfferList";
 import { ArrowLeftIcon } from "@/components/ui/Icons";
 import { ProductThumb } from "@/components/ui/ProductThumb";
-import { getCategories, getPrices, getProducts } from "@/lib/catalogo";
+import { getCategories, getProducts } from "@/lib/catalogo";
+import { getPrices } from "@/lib/precios";
 import { getRetails } from "@/lib/comercios";
 import { formatPrice, plural } from "@/lib/format";
 
