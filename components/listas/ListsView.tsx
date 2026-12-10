@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useState, useTransition, type CSSProperties } from "react";
 import { useForm } from "react-hook-form";
-import { createList, deleteList } from "@/app/actions/listas";
+import { createListAction, deleteListAction } from "@/app/listas/actions";
 import { Changuito } from "@/components/auth/Changuito";
 import { useUser } from "@/components/providers/UserProvider";
 import { Modal } from "@/components/ui/Modal";
@@ -55,9 +55,9 @@ export function ListsView({ initialLists: lists }: { initialLists: ShoppingListS
     setToDelete(null);
     setRemovingId(id);
     startDelete(async () => {
-      const result = await deleteList(id).catch(() => ({ ok: false, message: "No se pudo eliminar. Probá de nuevo." }));
+      const result = await deleteListAction(id).catch(() => ({ ok: false as const, error: "No se pudo eliminar. Probá de nuevo." }));
       setRemovingId(null);
-      setToast(result.ok ? `Lista «${nameList}» eliminada` : (result.message ?? "No se pudo eliminar."));
+      setToast(result.ok ? `Lista «${nameList}» eliminada` : result.error);
     });
   }
 
@@ -81,8 +81,8 @@ export function ListsView({ initialLists: lists }: { initialLists: ShoppingListS
       <div className="appear flex flex-wrap items-center gap-3 [animation-delay:60ms]">
         <div className="relative max-w-[480px] flex-[1_1_320px]">
           <label htmlFor="buscar-listas" className="sr-only">Buscar en mis listas</label>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#56625A" strokeWidth="2"
-            strokeLinecap="round" aria-hidden="true" className="absolute left-3.5 top-[15px]">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" aria-hidden="true" className="text-texto-suave dark:text-noche-suave absolute left-3.5 top-[15px]">
             <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
           </svg>
           <input id="buscar-listas" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
@@ -147,7 +147,7 @@ function ListCard({ list, index, removing, deleting, onDelete }: {
       <article className="flex h-full flex-col gap-3.5 rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-5">
         <div className="flex items-start justify-between gap-2">
           <span className="list-card-icon grid size-11 shrink-0 place-items-center rounded-xl bg-crema dark:bg-elevado">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
+            <svg className="text-verde dark:text-menta" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
           </span>
           <span className="rounded-md bg-mostaza px-2 py-1 text-xs font-semibold text-[#3A2A08]">
@@ -167,12 +167,12 @@ function ListCard({ list, index, removing, deleting, onDelete }: {
           </Link>
           <Link href={`/listas/${list.id}`} aria-label={`Editar ${list.nameList}`}
             className="grid size-11 place-items-center rounded-[10px] border border-borde dark:border-noche-borde hover:bg-crema dark:hover:bg-elevado">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
+            <svg className="text-verde dark:text-menta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
           </Link>
           <button type="button" onClick={onDelete} disabled={deleting} aria-label={`Eliminar ${list.nameList}`}
             className="grid size-11 place-items-center rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie hover:bg-crema dark:hover:bg-elevado">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9461A" strokeWidth="2"
+            <svg className="text-naranja-texto dark:text-naranja-claro" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
           </button>
         </div>
@@ -222,9 +222,9 @@ function CreateListModal({ open, onClose, onCreated }: {
 
   const submit = handleSubmit(({ name, price }) => {
     startTransition(async () => {
-      const result = await createList(name, parsePrice(price))
-        .catch(() => ({ ok: false as const, field: undefined, message: undefined }));
-      if (!result.ok) return setError(result.field ?? "name", { message: result.message ?? "No se pudo crear la lista." });
+      const result = await createListAction(name, parsePrice(price))
+        .catch(() => ({ ok: false as const, error: "No se pudo crear la lista." }));
+      if (!result.ok) return setError("name", { message: result.error });
       setDone(true);
       setTimeout(() => onCreated(name), CELEBRATION_MS);
     });

@@ -1,4 +1,4 @@
-import { CATEGORY_ICON, type Product } from "@/lib/catalogo";
+import { categoryIcon, type Product } from "@/lib/catalogo";
 
 /** Imagen del producto o, si no tiene, el ícono de su categoría. */
 export function ProductThumb({ product, size = "md" }: { product: Product; size?: "sm" | "md" }) {
@@ -9,7 +9,7 @@ export function ProductThumb({ product, size = "md" }: { product: Product; size?
         // eslint-disable-next-line @next/next/no-img-element -- las imágenes vienen de dominios externos variables
         <img src={product.image} alt="" className="size-full object-cover" />
       ) : (
-        CATEGORY_ICON[product.categoryId] ?? "🛒"
+        categoryIcon(product.categoryName ?? product.categoryId)
       )}
     </span>
   );

@@ -64,20 +64,12 @@ export default function RegisterForm({ onMascotChange }: { onMascotChange?: (sta
         </div>
       </div>
 
-      <div className="grid grid-cols-[1fr_5.5rem] gap-3">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="registerEmail" className="text-sm font-semibold">Correo electrónico</label>
-          <input id="registerEmail" name="email" type="email" autoComplete="email"
-            placeholder="nombre@correo.com" required maxLength={100} defaultValue={state.values.email}
-            {...invalid("email")} className={inputClass} />
-          {fieldError("email")}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="registerAge" className="text-sm font-semibold">Edad</label>
-          <input id="registerAge" name="age" type="number" inputMode="numeric" min={1} max={120} step={1}
-            placeholder="25" required defaultValue={state.values.age} {...invalid("age")} className={inputClass} />
-          {fieldError("age")}
-        </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="registerEmail" className="text-sm font-semibold">Correo electrónico</label>
+        <input id="registerEmail" name="email" type="email" autoComplete="email"
+          placeholder="nombre@correo.com" required maxLength={100} defaultValue={state.values.email}
+          {...invalid("email")} className={inputClass} />
+        {fieldError("email")}
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -94,14 +86,14 @@ export default function RegisterForm({ onMascotChange }: { onMascotChange?: (sta
             onMouseDown={(e) => e.preventDefault()}
             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
             className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-crema dark:hover:bg-elevado">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
+            <svg className="text-verde dark:text-menta" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
           </button>
         </div>
-        {fieldError("password") ?? <span className="text-xs text-texto-suave dark:text-noche-suave">Mínimo 8 caracteres.</span>}
+        {fieldError("password") ?? <span className="text-xs text-texto-suave dark:text-noche-suave">Mínimo 8 caracteres, con mayúscula, minúscula y número.</span>}
       </div>
 
       {state.message && (

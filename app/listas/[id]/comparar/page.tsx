@@ -2,9 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CompareView } from "@/components/comparar/CompareView";
-import { getProducts } from "@/lib/productos";
-import { getPrices } from "@/lib/precios";
-import { getRetails } from "@/lib/sucursales";
+import { getPrices, getProducts } from "@/lib/catalogo.server";
+import { getRetails } from "@/lib/comercios.server";
 import { getListById } from "@/lib/listas";
 
 export const metadata: Metadata = { title: "Comparar precios · Changuito" };
@@ -23,6 +22,7 @@ async function Compare({ params }: { params: PageProps<"/listas/[id]/comparar">[
   const { id } = await params;
   const [list, products, prices, retails] = await Promise.all([getListById(id), getProducts(), getPrices(), getRetails()]);
   if (!list) notFound();
+  // Productos que ya no están en el catálogo no se muestran
   const items = list.items.filter((i) => products.some((p) => p.id === i.productId));
   return <CompareView list={{ ...list, items }} products={products} prices={prices} retails={retails} />;
 }

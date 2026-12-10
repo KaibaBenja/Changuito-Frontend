@@ -1,12 +1,8 @@
 import "server-only";
-import { applyChanges, readChanges } from "@/lib/demo-store";
+import { redirect } from "next/navigation";
+import { ApiError, apiFetch, getToken, getUserId } from "./api";
 
-// Listas de compras del usuario.
-// Por ahora son datos de ejemplo: cuando el backend tenga los endpoints,
-// getMyLists() pasa a ser apiFetch<ShoppingListSummary[]>("/shopping-lists")
-// y getListById(id) pasa a ser apiFetch<ShoppingListDetail>(`/shopping-lists/${id}`).
-
-// Campos según la entidad ShoppingList del backend (+ cantidad de ítems y fecha de modificación)
+// Campos según ShoppingListResponseDto y ShoppingListItemResponseDto del backend
 export type ShoppingListSummary = {
   id: string;
   nameList: string;
@@ -15,7 +11,6 @@ export type ShoppingListSummary = {
   lastModifiedAt: string;
 };
 
-// Campos según la entidad ShoppingListItem del backend
 export type ShoppingListItem = {
   id: string;
   productId: string;
@@ -26,56 +21,105 @@ export type ShoppingListDetail = ShoppingListSummary & {
   items: ShoppingListItem[];
 };
 
-export const LISTS_COOKIE = "changuito_listas";
+export type ShoppingListItemDto = {
+  id: string;
+  shoppingListId: string;
+  productId: string;
+  productName?: string | null;
+  productBrand?: string | null;
+  unitOfMeasurement?: string | null;
+  amount: number;
+  createdAt: string;
+  lastModifiedAt?: string | null;
+};
 
-/** Lista guardada en la cookie, compacta: items = [productId, cantidad]. */
-export type StoredList = { id: string; n: string; r: number; t: string; i: [string, number][] };
+export type ShoppingListDto = {
+  id: string;
+  nameList: string;
+  referencePrice: number;
+  userId: string;
+  createdAt: string;
+  lastModifiedAt?: string | null;
+  items?: ShoppingListItemDto[] | null;
+};
 
-const hoursAgo = (h: number) => new Date(Date.now() - h * 60 * 60 * 1000).toISOString();
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// [productId, cantidad]
-type ItemSeed = [string, number];
-
-const SAMPLE: { id: string; nameList: string; referencePrice: number; lastModifiedAt: string; items: ItemSeed[] }[] = [
-  {
-    id: "1", nameList: "Compras del mes", referencePrice: 95000, lastModifiedAt: hoursAgo(2),
-    items: [["p1", 2], ["p3", 2], ["p4", 4], ["p5", 1], ["p7", 2], ["p9", 6], ["p11", 1], ["p13", 2], ["p23", 1], ["p24", 2], ["p25", 2]],
-  },
-  {
-    id: "2", nameList: "Cena familiar", referencePrice: 28000, lastModifiedAt: hoursAgo(26),
-    items: [["p18", 1], ["p20", 1], ["p22", 2], ["p13", 1], ["p16", 1]],
-  },
-  { id: "3", nameList: "Lácteos", referencePrice: 12000, lastModifiedAt: hoursAgo(24 * 5), items: [["p9", 4], ["p10", 1], ["p12", 1]] },
-  { id: "4", nameList: "Limpieza del hogar", referencePrice: 22500, lastModifiedAt: hoursAgo(24 * 9), items: [["p23", 2], ["p24", 2], ["p25", 1], ["p26", 1]] },
-  { id: "5", nameList: "Asado del domingo", referencePrice: 40000, lastModifiedAt: hoursAgo(24 * 13), items: [["p18", 2], ["p19", 1], ["p20", 1], ["p14", 3]] },
-];
-
-const LISTS: ShoppingListDetail[] = SAMPLE.map((list) => ({
-  ...list,
-  itemsCount: list.items.length,
-  items: list.items.map(([productId, amount]) => ({ id: `${list.id}-${productId}`, productId, amount })),
-}));
-
-const toDetail = ({ id, n, r, t, i }: StoredList): ShoppingListDetail => ({
-  id, nameList: n, referencePrice: r, lastModifiedAt: t, itemsCount: i.length,
-  items: i.map(([productId, amount]) => ({ id: `${id}-${productId}`, productId, amount })),
-});
-
-/** Ejemplos más lo que el usuario creó, cambió o borró en este navegador. */
-async function allLists(): Promise<ShoppingListDetail[]> {
-  const changes = await readChanges<StoredList>(LISTS_COOKIE);
-  const saved = Object.fromEntries(Object.values(changes.saved).map((l) => [l.id, toDetail(l)]));
-  return applyChanges(LISTS, { saved, removed: changes.removed });
+export function mapShoppingListItem(dto: ShoppingListItemDto): ShoppingListItem {
+  return {
+    id: dto.id,
+    productId: dto.productId,
+    amount: Number(dto.amount),
+  };
 }
 
+export function mapShoppingListSummary(dto: ShoppingListDto, itemsCount?: number): ShoppingListSummary {
+  return {
+    id: dto.id,
+    nameList: dto.nameList,
+    referencePrice: Number(dto.referencePrice),
+    itemsCount: itemsCount ?? dto.items?.length ?? 0,
+    lastModifiedAt: dto.lastModifiedAt ?? dto.createdAt,
+  };
+}
+
+export function mapShoppingListDetail(dto: ShoppingListDto): ShoppingListDetail {
+  const items = (dto.items ?? []).map(mapShoppingListItem);
+  return {
+    ...mapShoppingListSummary(dto, items.length),
+    items,
+  };
+}
+
+/**
+ * Listas de compras del usuario autenticado (GET /api/shoppinglists).
+ * Como el endpoint de listado no incluye los ítems, consulta los ítems de cada lista
+ * en paralelo para mostrar el contador real de artículos.
+ */
 export async function getMyLists(): Promise<ShoppingListSummary[]> {
-  const lists = await allLists();
-  return lists
-    .map(({ id, nameList, referencePrice, itemsCount, lastModifiedAt }) =>
-      ({ id, nameList, referencePrice, itemsCount, lastModifiedAt }))
-    .sort((a, b) => b.lastModifiedAt.localeCompare(a.lastModifiedAt));
+  if (!(await getToken())) redirect("/login");
+
+  try {
+    // Al Admin la API le manda las de todos: acá se muestran solo las propias
+    const userId = await getUserId();
+    const lists = (await apiFetch<ShoppingListDto[]>("/api/shoppinglists")).filter((l) => l.userId === userId);
+    const counts = await Promise.all(
+      lists.map(async (list) => {
+        if (list.items && list.items.length > 0) return list.items.length;
+        try {
+          const items = await apiFetch<ShoppingListItemDto[]>(`/api/shoppinglistitems/by-list/${list.id}`);
+          return items.length;
+        } catch {
+          return 0;
+        }
+      }),
+    );
+
+    return lists.map((list, i) => mapShoppingListSummary(list, counts[i]));
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+      redirect("/salir");
+    }
+    throw error;
+  }
 }
 
+/**
+ * Detalle de una lista de compras con sus ítems (GET /api/shoppinglists/{id}).
+ * Devuelve null si el id no es válido o el backend responde 403/404.
+ */
 export async function getListById(id: string): Promise<ShoppingListDetail | null> {
-  return (await allLists()).find((list) => list.id === id) ?? null;
+  if (!(await getToken())) redirect("/login");
+  if (!UUID_REGEX.test(id)) return null;
+
+  try {
+    const dto = await apiFetch<ShoppingListDto>(`/api/shoppinglists/${id}`);
+    return mapShoppingListDetail(dto);
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.status === 401) redirect("/salir");
+      if (error.status === 403 || error.status === 404) return null;
+    }
+    throw error;
+  }
 }

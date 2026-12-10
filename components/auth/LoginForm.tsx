@@ -70,7 +70,7 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
             onMouseDown={(e) => e.preventDefault()}
             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
             className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-crema dark:hover:bg-elevado">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
+            <svg className="text-verde dark:text-menta" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
               <circle cx="12" cy="12" r="3" />

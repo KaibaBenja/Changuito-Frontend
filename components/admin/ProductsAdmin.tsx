@@ -141,7 +141,7 @@ function ProductForm({ initial, categories, onCancel, onSaved }: {
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </Field>
-      <Field id="producto-image" label="Imagen (URL, opcional)" error={errors.image?.message}><input {...bind("image")} placeholder="https://" /></Field>
+      <Field id="producto-image" label="Imagen (URL)" error={errors.image?.message}><input {...bind("image")} placeholder="https://" /></Field>
       <Field id="producto-description" label="Descripción (opcional)" error={errors.description?.message}><input {...bind("description")} /></Field>
       {errors.root && <p role="alert" className="text-sm font-medium text-naranja-texto dark:text-naranja-claro">{errors.root.message}</p>}
       <ModalButtons onCancel={onCancel} submitLabel="Guardar" pending={pending} />

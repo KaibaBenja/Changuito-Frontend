@@ -3,12 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { useSuggestions } from "@/hooks/useSuggestions";
-import { SUGGESTION_STATUS } from "@/lib/sugerencias";
 
-export function AdminSidebar() {
+export function AdminSidebar({ pending = 0 }: { pending?: number }) {
   const pathname = usePathname();
-  const pending = useSuggestions()?.filter((s) => s.status === SUGGESTION_STATUS.pending).length ?? 0;
   const links = [
     { href: "/admin/productos", label: "Productos", badge: 0 },
     { href: "/admin/supermercados", label: "Supermercados", badge: 0 },

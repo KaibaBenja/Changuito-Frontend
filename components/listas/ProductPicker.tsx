@@ -1,20 +1,24 @@
 "use client";
 
 import { useDeferredValue, useId, useState, type FormEvent } from "react";
+import {
+  addProductToCustomCategoryAction,
+  createCustomCategoryAction,
+  deleteCustomCategoryAction,
+  removeProductFromCustomCategoryAction,
+} from "@/app/listas/actions";
 import { Field, ModalButtons } from "@/components/ui/Form";
 import { CheckIcon, CloseIcon, PlusIcon, SearchIcon, SparklesIcon, StarIcon, TrashIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
-import { CATEGORY_ICON, type Category, type Product } from "@/lib/catalogo";
+import { categoryIcon, type Category, type CustomCategory, type Product } from "@/lib/catalogo";
 import { formatPrice, normalizeText as normalize } from "@/lib/format";
 import type { ShoppingListItem } from "@/lib/listas";
 
-// Entidad CustomCategory del backend (+ los ids de sus productos, de ProductCustomCategory)
-type CustomCategory = { id: string; name: string; productIds: string[] };
-
-export function ProductPicker({ products, categories, best, items, onAdd, onToast }: {
+export function ProductPicker({ products, categories, initialCustomCategories = [], best, items, onAdd, onToast }: {
   products: Product[];
   categories: Category[];
+  initialCustomCategories?: CustomCategory[];
   best: Record<string, number>;
   items: ShoppingListItem[];
   onAdd: (productId: string) => void;
@@ -22,8 +26,7 @@ export function ProductPicker({ products, categories, best, items, onAdd, onToas
 }) {
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  // TODO: cargar con apiFetch<CustomCategory[]>("/custom-categories")
-  const [custom, setCustom] = useState<CustomCategory[]>([]);
+  const [custom, setCustom] = useState<CustomCategory[]>(initialCustomCategories);
   const [customId, setCustomId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -36,17 +39,42 @@ export function ProductPicker({ products, categories, best, items, onAdd, onToas
     (!categoryId || p.categoryId === categoryId) &&
     (!q || normalize(`${p.name} ${p.brand}`).includes(q)));
 
-  function toggleInCustom(productId: string) {
+  async function toggleInCustom(productId: string) {
     if (!activeCustom) return;
-    const inside = activeCustom.productIds.includes(productId);
-    // TODO: POST o DELETE /custom-categories/{id}/products/{productId}
+    const linkId = activeCustom.productLinks[productId];
+
+    if (linkId) {
+      const result = await removeProductFromCustomCategoryAction(linkId);
+      if (!result.ok) {
+        onToast(result.error);
+        return;
+      }
+      setCustom((prev) => prev.map((c) => {
+        if (c.id !== activeCustom.id) return c;
+        const nextLinks = { ...c.productLinks };
+        delete nextLinks[productId];
+        return { ...c, productLinks: nextLinks };
+      }));
+      return;
+    }
+
+    const result = await addProductToCustomCategoryAction(activeCustom.id, productId);
+    if (!result.ok) {
+      onToast(result.error);
+      return;
+    }
     setCustom((prev) => prev.map((c) => c.id !== activeCustom.id ? c : {
-      ...c, productIds: inside ? c.productIds.filter((id) => id !== productId) : [...c.productIds, productId],
+      ...c,
+      productLinks: { ...c.productLinks, [productId]: result.data.linkId },
     }));
   }
 
-  function removeCustom(category: CustomCategory) {
-    // TODO: apiFetch(`/custom-categories/${category.id}`, { method: "DELETE" })
+  async function removeCustom(category: CustomCategory) {
+    const result = await deleteCustomCategoryAction(category.id);
+    if (!result.ok) {
+      onToast(result.error);
+      return;
+    }
     setCustom((prev) => prev.filter((c) => c.id !== category.id));
     setCustomId(null);
     onToast(`Categoría «${category.name}» eliminada`);
@@ -78,7 +106,7 @@ export function ProductPicker({ products, categories, best, items, onAdd, onToas
           <button type="button" aria-pressed={!categoryId} onClick={() => setCategoryId(null)} className={chip(!categoryId)}>Todas</button>
           {categories.map((c) => (
             <button key={c.id} type="button" aria-pressed={categoryId === c.id} onClick={() => setCategoryId(c.id)} className={chip(categoryId === c.id)}>
-              <span aria-hidden="true">{CATEGORY_ICON[c.id]}</span> {c.name}
+              <span aria-hidden="true">{categoryIcon(c.name)}</span> {c.name}
             </button>
           ))}
         </div>
@@ -99,7 +127,7 @@ export function ProductPicker({ products, categories, best, items, onAdd, onToas
               <span key={c.id} className={`flex min-h-9 items-center gap-1 rounded-full border pl-3 pr-1 text-xs font-semibold ${
                 active ? "border-naranja bg-naranja/10 text-naranja-texto dark:text-naranja-claro" : "border-dashed border-borde dark:border-noche-borde bg-crema/50 dark:bg-elevado text-texto-suave dark:text-noche-suave"}`}>
                 <button type="button" aria-pressed={active} onClick={() => setCustomId(active ? null : c.id)} className="flex items-center gap-1 py-1.5">
-                  <SparklesIcon size={13} /> {c.name} <span className="tabular-nums opacity-70">{c.productIds.length}</span>
+                  <SparklesIcon size={13} /> {c.name} <span className="tabular-nums opacity-70">{Object.keys(c.productLinks).length}</span>
                 </button>
                 {active && (
                   <button type="button" onClick={() => removeCustom(c)} aria-label={`Eliminar categoría ${c.name}`}
@@ -124,7 +152,7 @@ export function ProductPicker({ products, categories, best, items, onAdd, onToas
           <ul>
             {visible.map((p) => {
               const amount = amounts.get(p.id) ?? 0;
-              const starred = activeCustom?.productIds.includes(p.id) ?? false;
+              const starred = activeCustom ? Boolean(activeCustom.productLinks[p.id]) : false;
               return (
                 <li key={p.id} className="flex items-center gap-3 rounded-xl p-2 hover:bg-crema/50 dark:hover:bg-elevado">
                   <ProductThumb product={p} size="sm" />
@@ -164,36 +192,44 @@ export function ProductPicker({ products, categories, best, items, onAdd, onToas
       )}
 
       <NewCustomCategoryModal open={creating} existing={custom} onClose={() => setCreating(false)}
-        onCreate={(name) => {
-          // TODO: apiFetch<CustomCategory>("/custom-categories", { method: "POST", json: { name } })
-          const category = { id: crypto.randomUUID(), name, productIds: [] };
+        onCreate={async (name) => {
+          const result = await createCustomCategoryAction(name);
+          if (!result.ok) return result.error;
+          const category: CustomCategory = { id: result.data.id, name: result.data.name, productLinks: {} };
           setCustom((prev) => [...prev, category]);
           setCustomId(category.id);
           setCreating(false);
-          onToast(`Categoría «${name}» creada`);
+          onToast(`Categoría «${category.name}» creada`);
+          return null;
         }} />
     </section>
   );
 }
 
 function NewCustomCategoryModal({ open, existing, onClose, onCreate }: {
-  open: boolean; existing: CustomCategory[]; onClose: () => void; onCreate: (name: string) => void;
+  open: boolean; existing: CustomCategory[]; onClose: () => void; onCreate: (name: string) => Promise<string | null>;
 }) {
   const ids = useId();
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) { setName(""); setError(null); }
+    if (open) { setName(""); setError(null); setPending(false); }
   }
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
+    if (pending) return;
     const value = name.trim();
     if (value.length < 3) return setError("Usá al menos 3 caracteres.");
+    if (value.length > 50) return setError("Máximo 50 caracteres.");
     if (existing.some((c) => c.name.toLowerCase() === value.toLowerCase())) return setError("Ya tenés una categoría con ese nombre.");
-    onCreate(value);
+    setPending(true);
+    const err = await onCreate(value);
+    setPending(false);
+    if (err) setError(err);
   }
 
   return (
@@ -202,12 +238,12 @@ function NewCustomCategoryModal({ open, existing, onClose, onCreate }: {
       <p className="text-sm text-texto-suave dark:text-noche-suave">Agrupá lo que comprás siempre, como «Merienda» o «Feria del barrio».</p>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Field id={`${ids}-nombre`} label="Nombre de la categoría" error={error}>
-          <input id={`${ids}-nombre`} value={name} maxLength={40} autoFocus placeholder="Ej.: Desayuno de los chicos"
+          <input id={`${ids}-nombre`} value={name} maxLength={50} autoFocus placeholder="Ej.: Desayuno de los chicos"
             onChange={(e) => { setName(e.target.value); setError(null); }}
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-nombre-error` : undefined}
             className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
         </Field>
-        <ModalButtons onCancel={onClose} submitLabel="Crear categoría" />
+        <ModalButtons onCancel={onClose} submitLabel={pending ? "Creando…" : "Crear categoría"} pending={pending} />
       </form>
     </Modal>
   );
