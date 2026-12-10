@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useId, useState, type CSSProperties, type FormEvent } from "react";
+import { createReviewAction } from "@/app/comercios/actions";
 import { MessageIcon, StarIcon } from "@/components/ui/Icons";
 import { StarPicker, Stars } from "@/components/ui/Stars";
 import { Toast, useToast } from "@/components/ui/Toast";
@@ -92,19 +93,27 @@ function ReviewForm({ retailId, onPublished }: { retailId: string; onPublished: 
   const [score, setScore] = useState(0);
   const [commentary, setCommentary] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
+    if (pending) return;
     if (!score) return setError("Elegí una puntuación de 1 a 5 estrellas.");
     if (commentary.trim().length < 8) return setError("Contanos un poco más: al menos 8 caracteres.");
-    // TODO: apiFetch<Review>(`/retails/${retailId}/reviews`, { method: "POST", json: { score, commentary } })
+
+    setPending(true);
+    const result = await createReviewAction(retailId, score, commentary);
+    setPending(false);
+
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+
+    const fallbackName = user ? `${user.name} ${user.lastName.charAt(0)}.` : "Vos";
     onPublished({
-      id: crypto.randomUUID(),
-      retailId,
-      userName: user ? `${user.name} ${user.lastName.charAt(0)}.` : "Vos",
-      score,
-      commentary: commentary.trim(),
-      createdAt: new Date().toISOString(),
+      ...result.data,
+      userName: result.data.userName === "Vos" ? fallbackName : result.data.userName,
     });
     setScore(0);
     setCommentary("");
@@ -123,7 +132,9 @@ function ReviewForm({ retailId, onPublished }: { retailId: string; onPublished: 
       {error && <p id={`${ids}-error`} role="alert" className="text-xs font-medium text-naranja-texto">{error}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-texto-suave">{user ? `Se publica como ${user.name} ${user.lastName.charAt(0)}.` : "Se publica con tu nombre."}</p>
-        <button type="submit" className="h-11 rounded-[10px] bg-verde px-4.5 text-sm font-bold text-white hover:bg-verde-oscuro">Publicar reseña</button>
+        <button type="submit" disabled={pending} className="h-11 rounded-[10px] bg-verde px-4.5 text-sm font-bold text-white hover:bg-verde-oscuro disabled:opacity-70">
+          {pending ? "Publicando…" : "Publicar reseña"}
+        </button>
       </div>
     </form>
   );

@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ListDetailView } from "@/components/listas/ListDetailView";
-import { getCategories, getPrices, getProducts } from "@/lib/catalogo";
-import { getRetails } from "@/lib/comercios";
+import { getCategories, getCustomCategories, getPrices, getProducts } from "@/lib/catalogo.server";
+import { getRetails } from "@/lib/comercios.server";
 import { getListById } from "@/lib/listas";
 
 export const metadata: Metadata = { title: "Editar lista · Changuito" };
@@ -20,11 +20,20 @@ export default function ListaPage({ params }: PageProps<"/listas/[id]">) {
 
 async function Detail({ params }: { params: PageProps<"/listas/[id]">["params"] }) {
   const { id } = await params;
-  const [list, products, categories, prices, retails] = await Promise.all([
-    getListById(id), getProducts(), getCategories(), getPrices(), getRetails(),
+  const [list, products, categories, prices, retails, customCategories] = await Promise.all([
+    getListById(id), getProducts(), getCategories(), getPrices(), getRetails(), getCustomCategories(),
   ]);
   if (!list) notFound();
-  return <ListDetailView initialList={list} products={products} categories={categories} prices={prices} retails={retails} />;
+  return (
+    <ListDetailView
+      initialList={list}
+      products={products}
+      categories={categories}
+      prices={prices}
+      retails={retails}
+      initialCustomCategories={customCategories}
+    />
+  );
 }
 
 function DetailSkeleton() {

@@ -141,7 +141,7 @@ export function CompareView({ list, products, prices, retails }: {
         </div>
       )}
 
-      <p className="text-xs text-texto-suave">Fuentes: API, web scraping y carga manual. Por ahora son datos de ejemplo.</p>
+      <p className="text-xs text-texto-suave">Fuentes: API, web scraping y carga manual.</p>
 
       <ReportPriceModal target={report} onClose={() => setReport(null)}
         onSent={() => { setReport(null); showToast("¡Gracias! Tu reporte quedó pendiente de revisión"); }} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { createReportAction } from "@/app/comercios/actions";
 import { Field, ModalButtons } from "@/components/ui/Form";
 import { MapPinIcon, StoreIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
@@ -24,6 +25,7 @@ export function ReportPriceModal({ target, onClose, onSent }: {
   const [value, setValue] = useState("");
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const [shown, setShown] = useState(target);
 
   // Formulario limpio cada vez que se abre con otro precio; mientras se cierra sigue mostrando el anterior
@@ -32,15 +34,25 @@ export function ReportPriceModal({ target, onClose, onSent }: {
     setValue("");
     setDescription("");
     setError(null);
+    setPending(false);
   }
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!shown) return;
+    if (!shown || pending) return;
     const newValue = parsePrice(value);
     if (Number.isNaN(newValue) || newValue <= 0) return setError("Ingresá el precio que viste en góndola.");
     if (Math.abs(newValue - shown.price.value) < 1) return setError("Es igual al precio publicado. Revisá el monto.");
-    // TODO: apiFetch("/reports", { method: "POST", json: { priceId: shown.price.id, newValue, description: description.trim() || null } })
+
+    setPending(true);
+    const result = await createReportAction(shown.price.id, newValue, description);
+    setPending(false);
+
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+
     onSent();
   }
 
@@ -82,7 +94,7 @@ export function ReportPriceModal({ target, onClose, onSent }: {
             placeholder="Ej.: había una promo 2x1 con tarjeta"
             className="w-full resize-none rounded-xl border border-borde px-3.5 py-3 outline-verde focus:outline-2" />
         </Field>
-        <ModalButtons onCancel={onClose} submitLabel="Enviar reporte" />
+        <ModalButtons onCancel={onClose} submitLabel={pending ? "Enviando…" : "Enviar reporte"} pending={pending} />
       </form>
     </Modal>
   );

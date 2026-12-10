@@ -43,7 +43,6 @@ async function AccountDetails() {
     { label: "Nombre", value: user.name },
     { label: "Apellido", value: user.lastName },
     { label: "Correo electrónico", value: user.email },
-    { label: "Edad", value: `${user.age} años` },
     { label: "Rol", value: user.role === "Admin" ? "Administrador" : "Usuario" },
     ...(memberSince ? [{ label: "Miembro desde", value: memberSince }] : []),
   ];
@@ -85,7 +84,7 @@ function AccountSkeleton() {
         </div>
       </div>
       <div className="mt-6 grid gap-4 border-t border-borde pt-6 sm:grid-cols-2">
-        {Array.from({ length: 6 }, (_, i) => <span key={i} className="h-10 rounded bg-crema" />)}
+        {Array.from({ length: 5 }, (_, i) => <span key={i} className="h-10 rounded bg-crema" />)}
       </div>
     </section>
   );

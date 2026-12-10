@@ -5,18 +5,17 @@ import { AUTH_ROUTES, extractToken, HOME_AFTER_LOGIN, loginWithCredentials, save
 import type { RegisterField, RegisterState } from "@/lib/definitions";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const FIELDS: RegisterField[] = ["name", "lastName", "age", "email", "password"];
+const FIELDS: RegisterField[] = ["name", "lastName", "email", "password"];
 
 export async function registerAction(_prev: RegisterState, formData: FormData): Promise<RegisterState> {
   const values = {
     name: String(formData.get("name") ?? "").trim(),
     lastName: String(formData.get("lastName") ?? "").trim(),
-    age: String(formData.get("age") ?? "").trim(),
     email: String(formData.get("email") ?? "").trim().toLowerCase(),
   };
   const password = String(formData.get("password") ?? "");
 
-  // Validación en el servidor, con los mismos límites que la entidad User del backend
+  // Validación en el servidor, con las mismas reglas que RegisterDtoValidator del backend
   const errors: RegisterState["errors"] = {};
   if (!values.name) errors.name = "Ingresá tu nombre.";
   else if (values.name.length > 50) errors.name = "Máximo 50 caracteres.";
@@ -24,15 +23,15 @@ export async function registerAction(_prev: RegisterState, formData: FormData): 
   if (!values.lastName) errors.lastName = "Ingresá tu apellido.";
   else if (values.lastName.length > 50) errors.lastName = "Máximo 50 caracteres.";
 
-  const age = Number(values.age);
-  if (!values.age) errors.age = "Ingresá tu edad.";
-  else if (!Number.isInteger(age) || age < 1 || age > 120) errors.age = "Edad no válida.";
-
   if (!values.email) errors.email = "Ingresá tu correo.";
   else if (values.email.length > 100) errors.email = "Máximo 100 caracteres.";
   else if (!EMAIL_REGEX.test(values.email)) errors.email = "El correo no es válido.";
 
   if (password.length < 8) errors.password = "Mínimo 8 caracteres.";
+  else if (password.length > 100) errors.password = "Máximo 100 caracteres.";
+  else if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+    errors.password = "Debe incluir al menos una mayúscula, una minúscula y un número.";
+  }
 
   if (Object.keys(errors).length > 0) return { ok: false, errors, values };
 
@@ -41,7 +40,7 @@ export async function registerAction(_prev: RegisterState, formData: FormData): 
   try {
     data = await apiFetch(AUTH_ROUTES.register, {
       method: "POST",
-      json: { name: values.name, lastName: values.lastName, age, email: values.email, password },
+      json: { name: values.name, lastName: values.lastName, email: values.email, password },
       auth: false,
     });
   } catch (error) {

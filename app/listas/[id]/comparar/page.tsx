@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CompareView } from "@/components/comparar/CompareView";
-import { getPrices, getProducts } from "@/lib/catalogo";
-import { getRetails } from "@/lib/comercios";
+import { getPrices, getProducts } from "@/lib/catalogo.server";
+import { getRetails } from "@/lib/comercios.server";
 import { getListById } from "@/lib/listas";
 
 export const metadata: Metadata = { title: "Comparar precios · Changuito" };

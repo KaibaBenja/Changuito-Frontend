@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Coords } from "@/hooks/useGeolocation";
-import { CORRIENTES_CENTER, retailAddress, retailCoords, type Retail } from "@/lib/comercios";
+import { CORRIENTES_CENTER, hasValidCoords, retailAddress, retailCoords, type Retail } from "@/lib/comercios";
 import { formatDistance } from "@/lib/format";
 
 // Mapa con Leaflet + OpenStreetMap. Se importa con next/dynamic (ssr: false) desde MapView.
@@ -70,6 +70,7 @@ export default function RetailMap({ retails, distances, selectedId, onSelect, us
     markers.forEach((m) => m.remove());
     markers.clear();
     for (const retail of retails) {
+      if (!hasValidCoords(retail)) continue;
       const { lat, lng } = retailCoords(retail);
       const marker = L.marker([lat, lng], { icon: storeIcon(false), title: retail.name, keyboard: true })
         .bindPopup(
@@ -89,7 +90,7 @@ export default function RetailMap({ retails, distances, selectedId, onSelect, us
       marker.setZIndexOffset(id === selectedId ? 400 : 0);
     });
     const retail = retails.find((r) => r.id === selectedId);
-    if (retail && mapRef.current) {
+    if (retail && hasValidCoords(retail) && mapRef.current) {
       const { lat, lng } = retailCoords(retail);
       mapRef.current.flyTo([lat, lng], 15, { duration: 0.8 });
     }

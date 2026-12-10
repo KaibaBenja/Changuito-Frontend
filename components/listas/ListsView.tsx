@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useId, useState, type CSSProperties, type FormEvent } from "react";
+import { createListAction, deleteListAction } from "@/app/listas/actions";
 import { Changuito } from "@/components/auth/Changuito";
 import { useUser } from "@/components/providers/UserProvider";
 import { Modal } from "@/components/ui/Modal";
@@ -36,12 +37,19 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
     setToast(`Lista «${list.nameList}» creada`);
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!toDelete) return;
     const { id, nameList } = toDelete;
     setToDelete(null);
     setRemovingId(id);
-    // TODO: apiFetch(`/shopping-lists/${id}`, { method: "DELETE" }) cuando exista el endpoint
+
+    const result = await deleteListAction(id);
+    if (!result.ok) {
+      setRemovingId(null);
+      setToast(result.error);
+      return;
+    }
+
     setTimeout(() => {
       setLists((prev) => prev.filter((l) => l.id !== id));
       setRemovingId(null);
@@ -196,7 +204,8 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
   const ids = useId();
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
-  const [errors, setErrors] = useState<{ name?: string; price?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; price?: string; form?: string }>({});
+  const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
 
   // Formulario limpio cada vez que se abre
@@ -207,12 +216,15 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
       setName("");
       setPrice("");
       setErrors({});
+      setSaving(false);
       setDone(false);
     }
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (saving || done) return;
+
     // Mismas reglas que el backend: nombre obligatorio (máx. 100), único por usuario; precio obligatorio
     const nameList = name.trim();
     const referencePrice = parsePrice(price);
@@ -225,10 +237,19 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    // TODO: apiFetch("/shopping-lists", { method: "POST", json: { nameList, referencePrice } }) cuando exista el endpoint
+    setSaving(true);
+    const result = await createListAction(nameList, referencePrice);
+    if (!result.ok) {
+      setSaving(false);
+      if (result.status === 409) setErrors({ name: result.error });
+      else setErrors({ form: result.error });
+      return;
+    }
+
+    setSaving(false);
     setDone(true);
     setTimeout(() => {
-      onCreated({ id: crypto.randomUUID(), nameList, referencePrice, itemsCount: 0, lastModifiedAt: new Date().toISOString() });
+      onCreated(result.data);
     }, CELEBRATION_MS);
   }
 
@@ -255,14 +276,15 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
             ? <span id={`${ids}-precio-error`} className="text-xs font-medium text-naranja-texto">{errors.price}</span>
             : <span id={`${ids}-precio-ayuda`} className="text-xs text-texto-suave">Cuánto esperás gastar. Te sirve para comparar.</span>}
         </div>
+        {errors.form && <p role="alert" className="text-xs font-medium text-naranja-texto">{errors.form}</p>}
         <div className="flex flex-wrap justify-end gap-2.5">
-          <button type="button" onClick={onClose}
-            className="h-11.5 rounded-[10px] border border-borde bg-white px-4.5 text-sm font-semibold hover:bg-crema">
+          <button type="button" onClick={onClose} disabled={saving}
+            className="h-11.5 rounded-[10px] border border-borde bg-white px-4.5 text-sm font-semibold hover:bg-crema disabled:opacity-70">
             Cancelar
           </button>
-          <button type="submit" disabled={done}
+          <button type="submit" disabled={saving || done}
             className="h-11.5 rounded-[10px] bg-verde px-4.5 text-sm font-bold text-white hover:bg-verde-oscuro disabled:opacity-70">
-            {done ? "¡Lista creada!" : "Crear lista"}
+            {done ? "¡Lista creada!" : saving ? "Creando…" : "Crear lista"}
           </button>
         </div>
       </form>

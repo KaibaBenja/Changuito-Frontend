@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { RetailHeader } from "@/components/comercios/RetailHeader";
 import { ReviewsSection } from "@/components/comercios/ReviewsSection";
 import { ArrowLeftIcon, ClockIcon, GlobeIcon, MapPinIcon } from "@/components/ui/Icons";
-import { getRetailById, getReviews, retailAddress, scheduleRows } from "@/lib/comercios";
+import { retailAddress, scheduleRows } from "@/lib/comercios";
+import { getRetailById, getReviews } from "@/lib/comercios.server";
 
 export const metadata: Metadata = { title: "Comercio · Changuito" };
 

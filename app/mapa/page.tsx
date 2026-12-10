@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { MapView } from "@/components/mapa/MapView";
-import { getRetails } from "@/lib/comercios";
+import { getRetails } from "@/lib/comercios.server";
 
 export const metadata: Metadata = { title: "Mapa de comercios · Changuito" };
 

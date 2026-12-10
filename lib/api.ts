@@ -4,8 +4,8 @@ import { cookies } from "next/headers";
 /**
  * Helper para hablar con la API de Changuito (backend en ASP.NET Core).
  * Ejemplos:
- *   const yo = await apiFetch<Usuario>("/users/me");
- *   const { token } = await apiFetch<{ token: string }>("/auth/login", {
+ *   const yo = await apiFetch<Usuario>(`/api/users/${id}`);
+ *   const { accessToken } = await apiFetch<{ accessToken: string }>("/api/auth/login", {
  *     method: "POST",
  *     json: { email, password },
  *     auth: false,
