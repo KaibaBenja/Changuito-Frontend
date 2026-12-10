@@ -137,8 +137,8 @@ export async function getProducts(): Promise<Product[]> {
   return PRODUCTS;
 }
 
-// TODO: apiFetch<Price[]>("/prices") (o filtrado por los productos de la lista)
-export async function getPrices(): Promise<Price[]> {
+// Base de ejemplo: las pantallas usan getPrices() de lib/precios.ts
+export function getSamplePrices(): Price[] {
   return PRICES;
 }
 

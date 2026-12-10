@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CompareView } from "@/components/comparar/CompareView";
-import { getPrices, getProducts } from "@/lib/catalogo";
+import { getProducts } from "@/lib/catalogo";
+import { getPrices } from "@/lib/precios";
 import { getRetails } from "@/lib/comercios";
 import { getListById } from "@/lib/listas";
 
