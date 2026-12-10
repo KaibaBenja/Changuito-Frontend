@@ -11,6 +11,7 @@ export function AdminSidebar() {
   const links = [
     { href: "/admin/productos", label: "Productos", badge: 0 },
     { href: "/admin/supermercados", label: "Supermercados", badge: 0 },
+    { href: "/admin/precios", label: "Precios", badge: 0 },
     { href: "/admin/reportes", label: "Reportes", badge: pending },
   ];
 

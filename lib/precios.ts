@@ -10,6 +10,10 @@ import { getRetails } from "@/lib/sucursales";
 
 export const PRICE_CHANGES_COOKIE = "changuito_precios";
 
+/** Precios cargados por el Admin que todavía no se publicaron. */
+export const PRICE_DRAFTS_COOKIE = "changuito_borradores";
+export type PriceDraft = { id: string; value: number };
+
 /** priceId → [valor nuevo, fecha del cambio] */
 export type PriceChanges = Record<string, [number, string]>;
 

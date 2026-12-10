@@ -21,7 +21,7 @@ export async function readChanges<T>(name: string): Promise<Changes<T>> {
 }
 
 /** false si no entra en la cookie. */
-export async function writeChanges<T>(name: string, changes: Changes<T>): Promise<boolean> {
+export async function writeChanges<T>(name: string, changes: Changes<T> | Record<string, unknown>): Promise<boolean> {
   const value = JSON.stringify(changes);
   if (encodeURIComponent(value).length > MAX_BYTES) return false;
   (await cookies()).set(name, value, {
