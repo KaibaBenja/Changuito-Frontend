@@ -6,13 +6,11 @@ import { CheckIcon, CloseIcon, PlusIcon, SearchIcon, SparklesIcon, StarIcon, Tra
 import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import { CATEGORY_ICON, type Category, type Product } from "@/lib/catalogo";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, normalizeText as normalize } from "@/lib/format";
 import type { ShoppingListItem } from "@/lib/listas";
 
 // Entidad CustomCategory del backend (+ los ids de sus productos, de ProductCustomCategory)
 type CustomCategory = { id: string; name: string; productIds: string[] };
-
-const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 export function ProductPicker({ products, categories, best, items, onAdd, onToast }: {
   products: Product[];

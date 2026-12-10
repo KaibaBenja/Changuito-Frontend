@@ -10,6 +10,7 @@ import { useUser } from "@/components/providers/UserProvider";
 const links = [
   { href: "/listas", label: "Mis listas" },
   { href: "/listas/nueva", label: "Crear lista" },
+  { href: "/productos", label: "Productos" },
   { href: "/mapa", label: "Mapa" },
   { href: "/mi-cuenta", label: "Mi cuenta" },
 ];
@@ -29,15 +30,16 @@ export default function Navbar() {
         </Link>
 
         <div className="flex flex-wrap items-center gap-1">
-          <nav aria-label="Principal" className="flex flex-wrap gap-1">
+          {/* En pantallas chicas los enlaces, el usuario y "Cerrar sesión" se acomodan juntos */}
+          <nav aria-label="Principal" className="contents sm:flex sm:flex-wrap sm:gap-1">
             {links.map((link) => {
-              const active = pathname === link.href;
+              const active = pathname === link.href || (link.href === "/productos" && pathname.startsWith("/productos/"));
               return (
                 <Link
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex h-11 items-center rounded-lg px-3 text-sm transition-colors ${
+                  className={`flex h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm transition-colors ${
                     active
                       ? "bg-crema font-bold text-verde"
                       : "font-medium text-crema hover:bg-white/10"
