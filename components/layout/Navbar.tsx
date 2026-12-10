@@ -21,7 +21,11 @@ export default function Navbar() {
   const pathname = usePathname();
 
   // En login y registro no mostramos la navegación (igual que en el prototipo); /admin tiene la suya
-  if (pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin")) return null;
+  if (pathname.startsWith("/admin")) return null;
+  // Sin barra en login y registro, pero con el botón para cambiar de tema
+  if (pathname === "/login" || pathname === "/register") {
+    return <ThemeToggle className="absolute right-3 top-3 border border-borde dark:border-noche-borde bg-white dark:bg-superficie hover:bg-crema! dark:hover:bg-elevado!" />;
+  }
 
   return (
     <header className="bg-verde text-crema">
