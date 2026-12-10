@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useState, type CSSProperties, type FormEvent } from "react";
 import { Changuito } from "@/components/auth/Changuito";
 import { useUser } from "@/components/providers/UserProvider";
@@ -10,6 +11,7 @@ import type { ShoppingListSummary } from "@/lib/listas";
 
 const CELEBRATION_MS = 1100;
 const REMOVE_MS = 260;
+const NEW_LIST_PATH = "/listas/nueva";
 
 export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[] }) {
   const [lists, setLists] = useState(initialLists);
@@ -23,6 +25,15 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
   const visible = lists.filter((l) => !q || l.nameList.toLowerCase().includes(q));
   const countText = visible.length === 1 ? "1 lista" : `${visible.length} listas`;
 
+  // /listas/nueva (enlace "Crear lista" del menú) muestra esta vista con el formulario abierto
+  const onNewListPath = usePathname() === NEW_LIST_PATH;
+
+  function closeCreate() {
+    setCreating(false);
+    // replaceState en vez de router.replace: cambia la URL sin volver a montar la vista
+    if (onNewListPath) window.history.replaceState(null, "", "/listas");
+  }
+
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 3200);
@@ -30,7 +41,7 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
   }, [toast]);
 
   function handleCreated(list: ShoppingListSummary) {
-    setCreating(false);
+    closeCreate();
     setQuery("");
     setLists((prev) => [list, ...prev]);
     setToast(`Lista «${list.nameList}» creada`);
@@ -91,7 +102,7 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
         <EmptyState searching={q !== ""} onCreate={() => setCreating(true)} />
       )}
 
-      <CreateListModal open={creating} existing={lists} onClose={() => setCreating(false)} onCreated={handleCreated} />
+      <CreateListModal open={creating || onNewListPath} existing={lists} onClose={closeCreate} onCreated={handleCreated} />
 
       <Modal open={toDelete !== null} onClose={() => setToDelete(null)} labelledBy="eliminar-titulo" role="alertdialog">
         <Changuito state="private" className="mx-auto h-auto w-24" />
