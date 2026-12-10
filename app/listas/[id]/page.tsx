@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ListDetailView } from "@/components/listas/ListDetailView";
-import { getCategories, getProducts } from "@/lib/catalogo";
+import { getCategories } from "@/lib/catalogo";
+import { getProducts } from "@/lib/productos";
 import { getPrices } from "@/lib/precios";
-import { getRetails } from "@/lib/comercios";
+import { getRetails } from "@/lib/sucursales";
 import { getListById } from "@/lib/listas";
 
 export const metadata: Metadata = { title: "Editar lista · Changuito" };
@@ -25,7 +26,8 @@ async function Detail({ params }: { params: PageProps<"/listas/[id]">["params"] 
     getListById(id), getProducts(), getCategories(), getPrices(), getRetails(),
   ]);
   if (!list) notFound();
-  return <ListDetailView initialList={list} products={products} categories={categories} prices={prices} retails={retails} />;
+  const items = list.items.filter((i) => products.some((p) => p.id === i.productId));
+  return <ListDetailView initialList={{ ...list, items }} products={products} categories={categories} prices={prices} retails={retails} />;
 }
 
 function DetailSkeleton() {

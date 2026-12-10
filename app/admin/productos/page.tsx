@@ -1,0 +1,23 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { ProductsAdmin } from "@/components/admin/ProductsAdmin";
+import { getCategories } from "@/lib/catalogo";
+import { getPrices } from "@/lib/precios";
+import { getProducts } from "@/lib/productos";
+
+export const metadata: Metadata = { title: "Productos · Administración · Changuito" };
+
+export default function AdminProductosPage() {
+  return (
+    <Suspense fallback={<span aria-busy="true" aria-label="Cargando los productos" className="h-96 animate-pulse rounded-2xl bg-white/70" />}>
+      <Products />
+    </Suspense>
+  );
+}
+
+async function Products() {
+  const [products, categories, prices] = await Promise.all([getProducts(), getCategories(), getPrices()]);
+  const retailCounts: Record<string, number> = {};
+  for (const price of prices) retailCounts[price.productId] = (retailCounts[price.productId] ?? 0) + 1;
+  return <ProductsAdmin products={products} categories={categories} retailCounts={retailCounts} />;
+}

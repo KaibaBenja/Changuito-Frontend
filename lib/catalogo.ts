@@ -132,8 +132,8 @@ export async function getCategories(): Promise<Category[]> {
   return CATEGORIES;
 }
 
-// TODO: apiFetch<Product[]>("/products")
-export async function getProducts(): Promise<Product[]> {
+// Base de ejemplo: las pantallas usan getProducts() de lib/productos.ts
+export function getSampleProducts(): Product[] {
   return PRODUCTS;
 }
 
