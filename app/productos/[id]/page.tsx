@@ -5,10 +5,10 @@ import { notFound } from "next/navigation";
 import { OfferList } from "@/components/productos/OfferList";
 import { ArrowLeftIcon } from "@/components/ui/Icons";
 import { ProductThumb } from "@/components/ui/ProductThumb";
-import { getCategories } from "@/lib/catalogo";
-import { getProducts } from "@/lib/productos";
-import { getPrices } from "@/lib/precios";
-import { getRetails } from "@/lib/sucursales";
+import { getCategories } from "@/lib/catalogo.server";
+import { getProducts } from "@/lib/catalogo.server";
+import { getPrices } from "@/lib/catalogo.server";
+import { getRetails } from "@/lib/comercios.server";
 import { formatPrice, plural } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Producto · Changuito" };

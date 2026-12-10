@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useState } from "react";
 import { ProductCard } from "@/components/productos/ProductCard";
 import { SearchIcon } from "@/components/ui/Icons";
-import { CATEGORY_ICON, type Category, type Product } from "@/lib/catalogo";
+import { categoryIcon, type Category, type Product } from "@/lib/catalogo";
 import { normalizeText, plural } from "@/lib/format";
 
 export function ProductsView({ products, categories, best, retailCounts }: {
@@ -66,7 +66,7 @@ export function ProductsView({ products, categories, best, retailCounts }: {
           {categories.map((c) => (
             <button key={c.id} type="button" aria-pressed={categoryId === c.id}
               onClick={() => updateFilters(query, c.id)} className={chip(categoryId === c.id)}>
-              <span aria-hidden="true">{CATEGORY_ICON[c.id] ?? "🛒"}</span> {c.name}
+              <span aria-hidden="true">{categoryIcon(c.name)}</span> {c.name}
             </button>
           ))}
         </div>

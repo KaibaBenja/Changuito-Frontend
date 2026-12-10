@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { RetailsAdmin } from "@/components/admin/RetailsAdmin";
-import { getRetails } from "@/lib/sucursales";
+import { getRetails } from "@/lib/comercios.server";
 
 export const metadata: Metadata = { title: "Supermercados · Administración · Changuito" };
 

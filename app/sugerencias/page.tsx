@@ -3,9 +3,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SuggestionsView } from "@/components/sugerencias/SuggestionsView";
 import { PlusIcon } from "@/components/ui/Icons";
-import { getProducts } from "@/lib/productos";
-import { getPrices } from "@/lib/precios";
-import { getRetails } from "@/lib/sucursales";
+import { getAllPrices, getProducts } from "@/lib/catalogo.server";
+import { getRetails } from "@/lib/comercios.server";
+import { getMyReports } from "@/lib/sugerencias.server";
 
 export const metadata: Metadata = { title: "Mis sugerencias · Changuito" };
 
@@ -31,6 +31,6 @@ export default function SugerenciasPage() {
 }
 
 async function Suggestions() {
-  const [products, prices, retails] = await Promise.all([getProducts(), getPrices(), getRetails()]);
-  return <SuggestionsView products={products} prices={prices} retails={retails} />;
+  const [suggestions, products, prices, retails] = await Promise.all([getMyReports(), getProducts(), getAllPrices(), getRetails()]);
+  return <SuggestionsView suggestions={suggestions} products={products} prices={prices} retails={retails} />;
 }

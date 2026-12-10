@@ -30,7 +30,7 @@ Copiá `.env.example` a un archivo nuevo llamado `.env.local` y completá los va
 
 | Variable | Descripción | Ejemplo |
 |---|---|---|
-| `API_URL` | URL base de la API de Changuito | `https://localhost:7001` |
+| `API_URL` | URL base de la API de Changuito, sin `/api` al final | `http://localhost:5012` |
 
 `.env.local` no se sube al repositorio.
 

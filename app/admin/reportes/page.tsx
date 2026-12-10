@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ReportsTable } from "@/components/admin/ReportsTable";
-import { getProducts } from "@/lib/productos";
-import { getPrices } from "@/lib/precios";
-import { getRetails } from "@/lib/sucursales";
+import { getAllPrices, getProducts } from "@/lib/catalogo.server";
+import { getRetails } from "@/lib/comercios.server";
+import { getReports } from "@/lib/sugerencias.server";
 
 export const metadata: Metadata = { title: "Reportes · Administración · Changuito" };
 
@@ -22,6 +22,6 @@ export default function ReportesPage() {
 }
 
 async function Reports() {
-  const [products, prices, retails] = await Promise.all([getProducts(), getPrices(), getRetails()]);
-  return <ReportsTable products={products} prices={prices} retails={retails} />;
+  const [reports, products, prices, retails] = await Promise.all([getReports(), getProducts(), getAllPrices(), getRetails()]);
+  return <ReportsTable suggestions={reports} products={products} prices={prices} retails={retails} />;
 }

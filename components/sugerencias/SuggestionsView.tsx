@@ -5,23 +5,18 @@ import { useState } from "react";
 import { Changuito } from "@/components/auth/Changuito";
 import { SUGGESTION_BADGE, SuggestionBadge } from "@/components/sugerencias/SuggestionBadge";
 import { ProductThumb } from "@/components/ui/ProductThumb";
-import { useSuggestions } from "@/hooks/useSuggestions";
 import type { Price, Product } from "@/lib/catalogo";
 import type { Retail } from "@/lib/comercios";
 import { formatDate, formatPrice, plural } from "@/lib/format";
-import { SUGGESTION_STATUS, type SuggestionStatus } from "@/lib/sugerencias";
+import { SUGGESTION_STATUS, type Suggestion, type SuggestionStatus } from "@/lib/sugerencias";
 
-export function SuggestionsView({ products, prices, retails }: {
+export function SuggestionsView({ suggestions, products, prices, retails }: {
+  suggestions: Suggestion[];
   products: Product[];
   prices: Price[];
   retails: Retail[];
 }) {
-  const suggestions = useSuggestions();
   const [status, setStatus] = useState<SuggestionStatus | null>(null);
-
-  if (!suggestions) {
-    return <span aria-busy="true" aria-label="Cargando tus sugerencias" className="h-72 animate-pulse rounded-2xl bg-white/70 dark:bg-white/10" />;
-  }
 
   // El backend solo manda priceId: el producto y el comercio se buscan en el catálogo
   const priceById = new Map(prices.map((p) => [p.id, p]));

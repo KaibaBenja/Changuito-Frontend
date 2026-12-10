@@ -4,8 +4,8 @@ import { cookies } from "next/headers";
 /**
  * Helper para hablar con la API de Changuito (backend en ASP.NET Core).
  * Ejemplos:
- *   const yo = await apiFetch<Usuario>("/users/me");
- *   const { token } = await apiFetch<{ token: string }>("/auth/login", {
+ *   const yo = await apiFetch<Usuario>(`/api/users/${id}`);
+ *   const { accessToken } = await apiFetch<{ accessToken: string }>("/api/auth/login", {
  *     method: "POST",
  *     json: { email, password },
  *     auth: false,
@@ -41,6 +41,16 @@ export class ApiError extends Error {
 /** Devuelve el JWT guardado en la cookie, o undefined si no hay sesión. */
 export async function getToken(): Promise<string | undefined> {
   return (await cookies()).get(TOKEN_COOKIE)?.value;
+}
+
+/** Id del usuario logueado (claim `sub` del JWT; la firma la valida el backend). */
+export async function getUserId(): Promise<string | undefined> {
+  const token = await getToken();
+  try {
+    return token && JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8")).sub;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptions = {}): Promise<T> {

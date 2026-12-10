@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ProductsView } from "@/components/productos/ProductsView";
-import { bestPrices, getCategories } from "@/lib/catalogo";
-import { getProducts } from "@/lib/productos";
-import { getPrices } from "@/lib/precios";
+import { bestPrices } from "@/lib/catalogo";
+import { getCategories } from "@/lib/catalogo.server";
+import { getProducts } from "@/lib/catalogo.server";
+import { getPrices } from "@/lib/catalogo.server";
 
 export const metadata: Metadata = { title: "Productos · Changuito" };
 

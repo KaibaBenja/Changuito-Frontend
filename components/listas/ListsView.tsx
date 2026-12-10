@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useState, useTransition, type CSSProperties } from "react";
 import { useForm } from "react-hook-form";
-import { createList, deleteList } from "@/app/actions/listas";
+import { createListAction, deleteListAction } from "@/app/listas/actions";
 import { Changuito } from "@/components/auth/Changuito";
 import { useUser } from "@/components/providers/UserProvider";
 import { Modal } from "@/components/ui/Modal";
@@ -55,9 +55,9 @@ export function ListsView({ initialLists: lists }: { initialLists: ShoppingListS
     setToDelete(null);
     setRemovingId(id);
     startDelete(async () => {
-      const result = await deleteList(id).catch(() => ({ ok: false, message: "No se pudo eliminar. Probá de nuevo." }));
+      const result = await deleteListAction(id).catch(() => ({ ok: false as const, error: "No se pudo eliminar. Probá de nuevo." }));
       setRemovingId(null);
-      setToast(result.ok ? `Lista «${nameList}» eliminada` : (result.message ?? "No se pudo eliminar."));
+      setToast(result.ok ? `Lista «${nameList}» eliminada` : result.error);
     });
   }
 
@@ -222,9 +222,9 @@ function CreateListModal({ open, onClose, onCreated }: {
 
   const submit = handleSubmit(({ name, price }) => {
     startTransition(async () => {
-      const result = await createList(name, parsePrice(price))
-        .catch(() => ({ ok: false as const, field: undefined, message: undefined }));
-      if (!result.ok) return setError(result.field ?? "name", { message: result.message ?? "No se pudo crear la lista." });
+      const result = await createListAction(name, parsePrice(price))
+        .catch(() => ({ ok: false as const, error: "No se pudo crear la lista." }));
+      if (!result.ok) return setError("name", { message: result.error });
       setDone(true);
       setTimeout(() => onCreated(name), CELEBRATION_MS);
     });

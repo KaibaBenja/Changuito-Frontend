@@ -2,11 +2,10 @@ import "server-only";
 import { cookies } from "next/headers";
 import { apiFetch, TOKEN_COOKIE } from "./api";
 
-// Rutas de autenticación del backend. El repo todavía no tiene controllers:
-// si Fabián las define con otro nombre, se cambian solo acá.
+// Rutas de autenticación del backend (AuthController: [Route("api/auth")]).
 export const AUTH_ROUTES = {
-  register: "/auth/register",
-  login: "/auth/login",
+  register: "/api/auth/register",
+  login: "/api/auth/login",
 } as const;
 
 /** Pantalla a la que va el usuario cuando inicia sesión o se registra. */

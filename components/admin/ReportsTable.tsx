@@ -1,29 +1,24 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { publishPrice } from "@/app/actions/prices";
+import { resolveReport } from "@/app/actions/precios";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { SUGGESTION_BADGE, SuggestionBadge } from "@/components/sugerencias/SuggestionBadge";
-import { setSuggestionStatus, useSuggestions } from "@/hooks/useSuggestions";
 import type { Price, Product } from "@/lib/catalogo";
 import type { Retail } from "@/lib/comercios";
 import { formatDate, formatPrice, normalizeText } from "@/lib/format";
-import { SUGGESTION_STATUS, type SuggestionStatus } from "@/lib/sugerencias";
+import { SUGGESTION_STATUS, type Suggestion, type SuggestionStatus } from "@/lib/sugerencias";
 
-export function ReportsTable({ products, prices, retails }: {
+export function ReportsTable({ suggestions, products, prices, retails }: {
+  suggestions: Suggestion[];
   products: Product[];
   prices: Price[];
   retails: Retail[];
 }) {
-  const suggestions = useSuggestions();
   const [status, setStatus] = useState<SuggestionStatus | null>(SUGGESTION_STATUS.pending);
   const [query, setQuery] = useState("");
   const [toast, showToast] = useToast();
   const [saving, startTransition] = useTransition();
-
-  if (!suggestions) {
-    return <span aria-busy="true" aria-label="Cargando los reportes" className="h-72 animate-pulse rounded-2xl bg-white/70 dark:bg-white/10" />;
-  }
 
   const priceById = new Map(prices.map((p) => [p.id, p]));
   const q = normalizeText(query.trim());
@@ -37,20 +32,11 @@ export function ReportsTable({ products, prices, retails }: {
     return [{ suggestion, price, product, retail }];
   });
 
-  // Con el backend: PUT /reports/{id} con { status, description } desde un Server Action
-  function approve(id: string, priceId: string, value: number, productName: string) {
+  function resolve(id: string, approve: boolean, success: string) {
     startTransition(async () => {
-      // Primero el precio: si falla, la sugerencia sigue pendiente y se puede reintentar
-      const { ok } = await publishPrice(priceId, value).catch(() => ({ ok: false }));
-      if (!ok) return showToast("No se pudo actualizar el precio. Probá de nuevo.");
-      setSuggestionStatus(id, SUGGESTION_STATUS.approved);
-      showToast(`Precio de ${productName} actualizado a ${formatPrice(value)}`);
+      const result = await resolveReport(id, approve).catch(() => ({ ok: false, message: undefined }));
+      showToast(result.ok ? success : (result.message ?? "No se pudo guardar. Probá de nuevo."));
     });
-  }
-
-  function reject(id: string, productName: string) {
-    setSuggestionStatus(id, SUGGESTION_STATUS.rejected);
-    showToast(`Sugerencia de ${productName} rechazada`);
   }
 
   const chip = (active: boolean) =>
@@ -99,18 +85,18 @@ export function ReportsTable({ products, prices, retails }: {
                     <span className="rounded-md bg-mostaza px-2 py-1 text-xs font-bold tabular-nums text-[#3A2A08]">{formatPrice(suggestion.newValue)}</span>
                   </td>
                   <td className="max-w-56 px-2 py-3 text-xs text-texto-suave dark:text-noche-suave">
-                    {suggestion.description ?? "—"} · <span suppressHydrationWarning>{formatDate(suggestion.createdAt)}</span>
+                    {suggestion.description ?? "—"} · {suggestion.userName} · <span suppressHydrationWarning>{formatDate(suggestion.createdAt)}</span>
                   </td>
                   <td className="px-2 py-3"><SuggestionBadge status={suggestion.status} /></td>
                   <td className="px-2 py-3">
                     {suggestion.status === SUGGESTION_STATUS.pending && (
                       <div className="flex gap-2">
                         <button type="button" disabled={saving}
-                          onClick={() => approve(suggestion.id, price.id, suggestion.newValue, product.name)}
+                          onClick={() => resolve(suggestion.id, true, `Precio de ${product.name} actualizado a ${formatPrice(suggestion.newValue)}`)}
                           aria-label={`Aceptar sugerencia de ${product.name} en ${retail.name}`}
                           className="h-9 rounded-[10px] bg-verde px-3 text-xs font-bold text-white hover:bg-verde-oscuro disabled:opacity-60">Aceptar</button>
                         <button type="button" disabled={saving}
-                          onClick={() => reject(suggestion.id, product.name)}
+                          onClick={() => resolve(suggestion.id, false, `Sugerencia de ${product.name} rechazada`)}
                           aria-label={`Rechazar sugerencia de ${product.name} en ${retail.name}`}
                           className="h-9 rounded-[10px] border border-naranja-texto px-3 text-xs font-bold text-naranja-texto dark:text-naranja-claro hover:bg-naranja/10 disabled:opacity-60">Rechazar</button>
                       </div>

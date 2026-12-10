@@ -111,7 +111,7 @@ export function RetailsAdmin({ retails }: { retails: Retail[] }) {
       <Modal open={editing !== null} onClose={() => setEditing(null)} labelledBy="comercio-titulo">
         {editing && (
           <RetailForm key={editing.id ?? "nuevo"} initial={editing} onCancel={() => setEditing(null)}
-            onSaved={(name) => { setEditing(null); showToast(`${name} guardado`); }} />
+            onSaved={(message) => { setEditing(null); showToast(message); }} />
         )}
       </Modal>
       <ConfirmDelete name={toDelete?.name ?? null} pending={pending} onCancel={() => setToDelete(null)} onConfirm={confirmDelete} />
@@ -134,7 +134,7 @@ function RetailForm({ initial, onCancel, onSaved }: {
   const submit = handleSubmit((values) => {
     startTransition(async () => {
       const result = await saveRetail(values);
-      if (result.ok) return onSaved(values.name);
+      if (result.ok) return onSaved(result.message ?? `${values.name} guardado`);
       for (const [name, message] of Object.entries(result.errors ?? {})) setError(name as keyof RetailInput, { message });
       if (result.message) setError("root", { message: result.message });
     });

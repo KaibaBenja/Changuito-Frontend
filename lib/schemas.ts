@@ -33,7 +33,7 @@ export const productSchema = z.object({
   brand: required(100),
   unitOfMeasurement: required(20),
   categoryId: z.string().min(1, "Elegí una categoría."),
-  image: optionalUrl,
+  image: optionalUrl.refine((v) => v !== "", "La imagen es obligatoria."),
   description: z.string().trim().max(1000, "Máximo 1000 caracteres."),
 });
 

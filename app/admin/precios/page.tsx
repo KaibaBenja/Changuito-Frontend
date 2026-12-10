@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PricesAdmin } from "@/components/admin/PricesAdmin";
-import { readChanges } from "@/lib/demo-store";
-import { getPrices, PRICE_DRAFTS_COOKIE, type PriceDraft } from "@/lib/precios";
-import { getProducts } from "@/lib/productos";
-import { getRetails } from "@/lib/sucursales";
+import { readDrafts } from "@/lib/borradores";
+import { getPrices, getProducts } from "@/lib/catalogo.server";
+import { getRetails } from "@/lib/comercios.server";
 
 export const metadata: Metadata = { title: "Precios · Administración · Changuito" };
 
@@ -18,7 +17,7 @@ export default function AdminPreciosPage() {
 
 async function Prices() {
   const [products, retails, prices, drafts] = await Promise.all([
-    getProducts(), getRetails(), getPrices(), readChanges<PriceDraft>(PRICE_DRAFTS_COOKIE),
+    getProducts(), getRetails(), getPrices(), readDrafts(),
   ]);
   const productName = new Map(products.map((p) => [p.id, p.name]));
   const retailName = new Map(retails.map((r) => [r.id, r.name]));
@@ -27,7 +26,7 @@ async function Prices() {
     product: productName.get(price.productId) ?? "",
     retail: retailName.get(price.retailId) ?? "",
     value: price.value,
-    draft: drafts.saved[price.id]?.value ?? null,
+    draft: drafts[price.id] ?? null,
   }));
   return <PricesAdmin rows={rows} />;
 }

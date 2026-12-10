@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { publishBatch, saveDraft } from "@/app/actions/borradores";
+import { publishBatch, saveDraft } from "@/app/actions/precios";
 import { inputClass } from "@/components/admin/shared";
 import { Toast, useToast } from "@/components/ui/Toast";
 import { formatPrice, normalizeText, parsePrice, plural } from "@/lib/format";

@@ -1,13 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { createReportAction } from "@/app/comercios/actions";
 import { Field, ModalButtons } from "@/components/ui/Form";
 import { MapPinIcon, StoreIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
-import { addSuggestion } from "@/hooks/useSuggestions";
 import type { Price, Product } from "@/lib/catalogo";
 import { retailAddress, type Retail } from "@/lib/comercios";
 import { formatPrice, parsePrice } from "@/lib/format";
@@ -29,7 +29,7 @@ export function ReportPriceModal({ target, onClose, onSent }: {
   // Mientras se cierra sigue mostrando el precio anterior
   if (target && target !== shown) setShown(target);
 
-  const { register, handleSubmit, reset, control, formState: { errors } } = useForm({
+  const { register, handleSubmit, reset, setError, control, formState: { errors } } = useForm({
     resolver: zodResolver(suggestionSchema(shown?.price.value ?? 0)),
     defaultValues: { price: "", description: "" },
   });
@@ -40,11 +40,15 @@ export function ReportPriceModal({ target, onClose, onSent }: {
     if (target) reset();
   }, [target, reset]);
 
+  const [pending, startTransition] = useTransition();
+
   const submit = handleSubmit(({ price, description }) => {
     if (!shown) return;
-    // Con el backend: apiFetch("/reports", { method: "POST", json: ... }) desde un Server Action
-    addSuggestion({ priceId: shown.price.id, newValue: parsePrice(price), description: description || null });
-    onSent();
+    startTransition(async () => {
+      const result = await createReportAction(shown.price.id, parsePrice(price), description);
+      if (!result.ok) return setError("price", { message: result.error });
+      onSent();
+    });
   });
 
   return (
@@ -84,7 +88,7 @@ export function ReportPriceModal({ target, onClose, onSent }: {
             placeholder="Ej.: había una promo 2x1 con tarjeta"
             className="w-full resize-none rounded-xl border border-borde dark:border-noche-borde px-3.5 py-3 outline-verde focus:outline-2" />
         </Field>
-        <ModalButtons onCancel={onClose} submitLabel="Enviar sugerencia" />
+        <ModalButtons onCancel={onClose} submitLabel={pending ? "Enviando…" : "Enviar sugerencia"} pending={pending} />
       </form>
     </Modal>
   );

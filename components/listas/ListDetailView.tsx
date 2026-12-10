@@ -1,8 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState, useTransition, type FormEvent } from "react";
-import { saveList } from "@/app/actions/listas";
+import { useId, useMemo, useState, type FormEvent } from "react";
+import {
+  addListItemAction,
+  clearListItemsAction,
+  deleteListItemAction,
+  updateListAction,
+  updateListItemAction,
+} from "@/app/listas/actions";
 import { Changuito } from "@/components/auth/Changuito";
 import { ProductPicker } from "@/components/listas/ProductPicker";
 import { ArrowLeftIcon, ArrowRightIcon, BasketIcon, PencilIcon, TrashIcon, WalletIcon } from "@/components/ui/Icons";
@@ -11,23 +17,34 @@ import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { Toast, useToast } from "@/components/ui/Toast";
-import { bestPrices, type Category, type Price, type Product } from "@/lib/catalogo";
+import { bestPrices, type Category, type CustomCategory, type Price, type Product } from "@/lib/catalogo";
 import type { Retail } from "@/lib/comercios";
 import { compareRetails } from "@/lib/comparacion";
 import { formatPrice, formatRelativeDate, parsePrice, plural } from "@/lib/format";
 import type { ShoppingListDetail } from "@/lib/listas";
 
-export function ListDetailView({ initialList, products, categories, prices, retails }: {
+export function ListDetailView({ initialList, products, categories, prices, retails, initialCustomCategories = [] }: {
   initialList: ShoppingListDetail;
   products: Product[];
   categories: Category[];
   prices: Price[];
   retails: Retail[];
+  initialCustomCategories?: CustomCategory[];
 }) {
   const [list, setList] = useState(initialList);
   const [toast, showToast] = useToast();
-  const [saving, startSave] = useTransition();
   const [editing, setEditing] = useState<"name" | "price" | "clear" | null>(null);
+  const [clearing, setClearing] = useState(false);
+  // Pedidos en curso, para avisar mientras se guarda
+  const [requests, setRequests] = useState(0);
+  const track = async <T,>(request: Promise<T>): Promise<T> => {
+    setRequests((n) => n + 1);
+    try {
+      return await request;
+    } finally {
+      setRequests((n) => n - 1);
+    }
+  };
 
   const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const best = useMemo(() => bestPrices(prices), [prices]);
@@ -43,40 +60,89 @@ export function ListDetailView({ initialList, products, categories, prices, reta
 
   const totalUnits = list.items.reduce((sum, item) => sum + item.amount, 0);
 
-  // Se muestra el cambio al instante y se guarda en segundo plano
   function touch(changes: Partial<ShoppingListDetail>) {
-    const previous = list;
-    const next = { ...list, ...changes, lastModifiedAt: new Date().toISOString() };
-    setList({ ...next, itemsCount: next.items.length });
-    startSave(async () => {
-      const { nameList, referencePrice, items } = next;
-      const result = await saveList(list.id, {
-        nameList, referencePrice, items: items.map(({ productId, amount }) => ({ productId, amount })),
-      }).catch(() => ({ ok: false, message: undefined }));
-      if (!result.ok) {
-        setList(previous);
-        showToast(result.message ?? "No se pudo guardar. Probá de nuevo.");
-      }
+    setList((prev) => {
+      const next = { ...prev, ...changes, lastModifiedAt: new Date().toISOString() };
+      return { ...next, itemsCount: next.items.length };
     });
   }
 
-  function addProduct(productId: string) {
+  async function addProduct(productId: string) {
     const existing = list.items.find((i) => i.productId === productId);
-    touch({
-      items: existing
-        ? list.items.map((i) => (i.productId === productId ? { ...i, amount: i.amount + 1 } : i))
-        : [...list.items, { id: crypto.randomUUID(), productId, amount: 1 }],
+    const result = await track(addListItemAction(list.id, productId, 1));
+    if (!result.ok) {
+      showToast(result.error);
+      return;
+    }
+
+    const saved = result.data;
+    setList((prev) => {
+      const hasItem = prev.items.some((i) => i.id === saved.id || i.productId === productId);
+      const items = hasItem
+        ? prev.items.map((i) => (i.id === saved.id || i.productId === productId ? saved : i))
+        : [...prev.items, saved];
+      return { ...prev, items, itemsCount: items.length, lastModifiedAt: new Date().toISOString() };
     });
     showToast(`${productById.get(productId)?.name ?? "Producto"} ${existing ? "+1" : "agregado a la lista"}`);
   }
 
-  function changeAmount(productId: string, amount: number) {
-    touch({ items: list.items.map((i) => (i.productId === productId ? { ...i, amount } : i)) });
+  async function changeAmount(productId: string, amount: number) {
+    const item = list.items.find((i) => i.productId === productId);
+    if (!item) return;
+
+    const previousAmount = item.amount;
+    touch({ items: list.items.map((i) => (i.id === item.id ? { ...i, amount } : i)) });
+
+    const result = await track(updateListItemAction(list.id, item.id, amount));
+    if (!result.ok) {
+      setList((prev) => ({
+        ...prev,
+        items: prev.items.map((i) => (i.id === item.id ? { ...i, amount: previousAmount } : i)),
+      }));
+      showToast(result.error);
+      return;
+    }
+
+    const saved = result.data;
+    setList((prev) => ({
+      ...prev,
+      items: prev.items.map((i) => (i.id === saved.id ? saved : i)),
+      lastModifiedAt: new Date().toISOString(),
+    }));
   }
 
-  function removeProduct(productId: string) {
-    touch({ items: list.items.filter((i) => i.productId !== productId) });
+  async function removeProduct(productId: string) {
+    const item = list.items.find((i) => i.productId === productId);
+    if (!item) return;
+
+    const previousItems = list.items;
+    touch({ items: list.items.filter((i) => i.id !== item.id) });
+
+    const result = await track(deleteListItemAction(list.id, item.id));
+    if (!result.ok) {
+      setList((prev) => ({ ...prev, items: previousItems, itemsCount: previousItems.length }));
+      showToast(result.error);
+      return;
+    }
+
     showToast(`${productById.get(productId)?.name ?? "Producto"} salió de la lista`);
+  }
+
+  async function clearList() {
+    if (clearing) return;
+    setClearing(true);
+    const result = await clearListItemsAction(list.id, list.items.map((i) => i.id));
+    setClearing(false);
+
+    if (!result.ok) {
+      setEditing(null);
+      showToast(result.error);
+      return;
+    }
+
+    touch({ items: [] });
+    setEditing(null);
+    showToast("Lista vaciada");
   }
 
   const reference = list.referencePrice;
@@ -100,8 +166,8 @@ export function ListDetailView({ initialList, products, categories, prices, reta
             </div>
             <p className="mt-1 text-sm text-texto-suave dark:text-noche-suave">
               Modificada <span suppressHydrationWarning>{formatRelativeDate(list.lastModifiedAt)}</span>
+              <span role="status">{requests > 0 || clearing ? " · Guardando…" : ""}</span>
               {" · "}{plural(list.items.length, "producto", "productos")} · {plural(totalUnits, "artículo", "artículos")}
-              <span role="status">{saving ? " · Guardando…" : ""}</span>
             </p>
           </div>
           {list.items.length > 0 ? (
@@ -239,7 +305,7 @@ export function ListDetailView({ initialList, products, categories, prices, reta
         </div>
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-6">
-          <ProductPicker products={products} categories={categories} best={best} items={list.items} onAdd={addProduct} onToast={showToast} />
+          <ProductPicker products={products} categories={categories} initialCustomCategories={initialCustomCategories} best={best} items={list.items} onAdd={addProduct} onToast={showToast} />
           <p className="rounded-2xl border border-mostaza/50 bg-mostaza/15 p-4 text-xs leading-relaxed text-texto-suave dark:text-noche-suave">
             <strong className="block text-sm text-verde dark:text-menta">Tip de Changuito</strong>
             El &quot;mejor precio&quot; es el más bajo publicado entre todos los comercios. En la comparación ves el total en cada uno.
@@ -248,19 +314,23 @@ export function ListDetailView({ initialList, products, categories, prices, reta
       </div>
 
       <RenameModal open={editing === "name"} current={list.nameList} onClose={() => setEditing(null)}
-        onSave={(nameList) => {
-          // TODO: apiFetch(`/shopping-lists/${list.id}`, { method: "PUT", json: { nameList, referencePrice } })
-          touch({ nameList });
+        onSave={async (nameList) => {
+          const result = await updateListAction(list.id, nameList, list.referencePrice);
+          if (!result.ok) return result.error;
+          touch({ nameList: result.data.nameList, lastModifiedAt: result.data.lastModifiedAt });
           setEditing(null);
           showToast("Nombre actualizado");
+          return null;
         }} />
 
       <ReferencePriceModal open={editing === "price"} current={list.referencePrice} onClose={() => setEditing(null)}
-        onSave={(referencePrice) => {
-          // TODO: apiFetch(`/shopping-lists/${list.id}`, { method: "PUT", json: { nameList, referencePrice } })
-          touch({ referencePrice });
+        onSave={async (referencePrice) => {
+          const result = await updateListAction(list.id, list.nameList, referencePrice);
+          if (!result.ok) return result.error;
+          touch({ referencePrice: result.data.referencePrice, lastModifiedAt: result.data.lastModifiedAt });
           setEditing(null);
           showToast("Precio de referencia actualizado");
+          return null;
         }} />
 
       <Modal open={editing === "clear"} onClose={() => setEditing(null)} labelledBy="vaciar-titulo" role="alertdialog">
@@ -268,10 +338,12 @@ export function ListDetailView({ initialList, products, categories, prices, reta
         <h2 id="vaciar-titulo" className="font-titulo text-xl font-extrabold">¿Vaciar la lista?</h2>
         <p className="leading-relaxed text-texto-suave dark:text-noche-suave">Se quitan todos los productos. El nombre y el precio de referencia se mantienen.</p>
         <div className="flex flex-wrap justify-end gap-2.5">
-          <button type="button" onClick={() => setEditing(null)}
-            className="h-11.5 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4.5 text-sm font-semibold hover:bg-crema dark:hover:bg-elevado">Cancelar</button>
-          <button type="button" onClick={() => { touch({ items: [] }); setEditing(null); showToast("Lista vaciada"); }}
-            className="h-11.5 rounded-[10px] bg-naranja-texto px-4.5 text-sm font-bold text-white hover:brightness-90">Vaciar lista</button>
+          <button type="button" onClick={() => setEditing(null)} disabled={clearing}
+            className="h-11.5 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4.5 text-sm font-semibold hover:bg-crema dark:hover:bg-elevado disabled:opacity-70">Cancelar</button>
+          <button type="button" onClick={clearList} disabled={clearing}
+            className="h-11.5 rounded-[10px] bg-naranja-texto px-4.5 text-sm font-bold text-white hover:brightness-90 disabled:opacity-70">
+            {clearing ? "Vaciando…" : "Vaciar lista"}
+          </button>
         </div>
       </Modal>
 
@@ -281,23 +353,28 @@ export function ListDetailView({ initialList, products, categories, prices, reta
 }
 
 function RenameModal({ open, current, onClose, onSave }: {
-  open: boolean; current: string; onClose: () => void; onSave: (name: string) => void;
+  open: boolean; current: string; onClose: () => void; onSave: (name: string) => Promise<string | null>;
 }) {
   const ids = useId();
   const [value, setValue] = useState(current);
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) { setValue(current); setError(null); }
+    if (open) { setValue(current); setError(null); setPending(false); }
   }
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
+    if (pending) return;
     const name = value.trim();
     if (!name) return setError("Ingresá un nombre.");
     if (name.length > 100) return setError("Máximo 100 caracteres.");
-    onSave(name);
+    setPending(true);
+    const err = await onSave(name);
+    setPending(false);
+    if (err) setError(err);
   }
 
   return (
@@ -310,30 +387,35 @@ function RenameModal({ open, current, onClose, onSave }: {
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-nombre-error` : undefined}
             className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
         </Field>
-        <ModalButtons onCancel={onClose} submitLabel="Guardar" />
+        <ModalButtons onCancel={onClose} submitLabel={pending ? "Guardando…" : "Guardar"} pending={pending} />
       </form>
     </Modal>
   );
 }
 
 function ReferencePriceModal({ open, current, onClose, onSave }: {
-  open: boolean; current: number; onClose: () => void; onSave: (price: number) => void;
+  open: boolean; current: number; onClose: () => void; onSave: (price: number) => Promise<string | null>;
 }) {
   const ids = useId();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) { setValue(String(current)); setError(null); }
+    if (open) { setValue(String(current)); setError(null); setPending(false); }
   }
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
+    if (pending) return;
     const price = parsePrice(value);
     if (Number.isNaN(price)) return setError("Ingresá un precio de referencia.");
     if (price < 0) return setError("El precio no puede ser negativo.");
-    onSave(price);
+    setPending(true);
+    const err = await onSave(price);
+    setPending(false);
+    if (err) setError(err);
   }
 
   return (
@@ -346,7 +428,7 @@ function ReferencePriceModal({ open, current, onClose, onSave }: {
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
             className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
         </Field>
-        <ModalButtons onCancel={onClose} submitLabel="Guardar" />
+        <ModalButtons onCancel={onClose} submitLabel={pending ? "Guardando…" : "Guardar"} pending={pending} />
       </form>
     </Modal>
   );
