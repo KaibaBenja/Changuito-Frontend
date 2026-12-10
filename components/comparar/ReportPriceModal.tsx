@@ -1,6 +1,8 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useId, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { Field, ModalButtons } from "@/components/ui/Form";
 import { MapPinIcon, StoreIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
@@ -9,6 +11,7 @@ import { addSuggestion } from "@/hooks/useSuggestions";
 import type { Price, Product } from "@/lib/catalogo";
 import { retailAddress, type Retail } from "@/lib/comercios";
 import { formatPrice, parsePrice } from "@/lib/format";
+import { suggestionSchema } from "@/lib/schemas";
 
 export type ReportTarget = { product: Product; retail: Retail; price: Price };
 
@@ -22,29 +25,27 @@ export function ReportPriceModal({ target, onClose, onSent }: {
   onSent: () => void;
 }) {
   const ids = useId();
-  const [value, setValue] = useState("");
-  const [description, setDescription] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [shown, setShown] = useState(target);
+  // Mientras se cierra sigue mostrando el precio anterior
+  if (target && target !== shown) setShown(target);
 
-  // Formulario limpio cada vez que se abre con otro precio; mientras se cierra sigue mostrando el anterior
-  if (target && target !== shown) {
-    setShown(target);
-    setValue("");
-    setDescription("");
-    setError(null);
-  }
+  const { register, handleSubmit, reset, control, formState: { errors } } = useForm({
+    resolver: zodResolver(suggestionSchema(shown?.price.value ?? 0)),
+    defaultValues: { price: "", description: "" },
+  });
+  const description = useWatch({ control, name: "description" });
 
-  function submit(e: FormEvent) {
-    e.preventDefault();
+  // Formulario limpio cada vez que se abre
+  useEffect(() => {
+    if (target) reset();
+  }, [target, reset]);
+
+  const submit = handleSubmit(({ price, description }) => {
     if (!shown) return;
-    const newValue = parsePrice(value);
-    if (Number.isNaN(newValue) || newValue <= 0) return setError("Ingresá el precio que viste en góndola.");
-    if (Math.abs(newValue - shown.price.value) < 1) return setError("Es igual al precio publicado. Revisá el monto.");
     // Con el backend: apiFetch("/reports", { method: "POST", json: ... }) desde un Server Action
-    addSuggestion({ priceId: shown.price.id, newValue, description: description.trim() || null });
+    addSuggestion({ priceId: shown.price.id, newValue: parsePrice(price), description: description || null });
     onSent();
-  }
+  });
 
   return (
     <Modal open={target !== null} onClose={onClose} labelledBy={`${ids}-titulo`}>
@@ -72,15 +73,14 @@ export function ReportPriceModal({ target, onClose, onSent }: {
       )}
 
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <Field id={`${ids}-precio`} label="Precio que viste" error={error} hint="El precio final que figura en la góndola.">
-          <input id={`${ids}-precio`} value={value} inputMode="decimal" autoFocus placeholder="$ 0"
-            onChange={(e) => { setValue(e.target.value); setError(null); }}
-            aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
+        <Field id={`${ids}-precio`} label="Precio que viste" error={errors.price?.message} hint="El precio final que figura en la góndola.">
+          <input id={`${ids}-precio`} {...register("price")} inputMode="decimal" autoFocus placeholder="$ 0"
+            aria-invalid={!!errors.price || undefined} aria-describedby={errors.price ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
             className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
         </Field>
         <Field id={`${ids}-comentario`} label="Comentario (opcional)" hint={`${description.length}/280 caracteres`}>
-          <textarea id={`${ids}-comentario`} value={description} maxLength={280} rows={3}
-            onChange={(e) => setDescription(e.target.value)} aria-describedby={`${ids}-comentario-ayuda`}
+          <textarea id={`${ids}-comentario`} {...register("description")} maxLength={280} rows={3}
+            aria-describedby={`${ids}-comentario-ayuda`}
             placeholder="Ej.: había una promo 2x1 con tarjeta"
             className="w-full resize-none rounded-xl border border-borde dark:border-noche-borde px-3.5 py-3 outline-verde focus:outline-2" />
         </Field>

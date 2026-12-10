@@ -1,14 +1,17 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useId, useState, useTransition, type CSSProperties, type FormEvent } from "react";
+import { Suspense, useEffect, useId, useState, useTransition, type CSSProperties } from "react";
+import { useForm } from "react-hook-form";
 import { createList, deleteList } from "@/app/actions/listas";
 import { Changuito } from "@/components/auth/Changuito";
 import { useUser } from "@/components/providers/UserProvider";
 import { Modal } from "@/components/ui/Modal";
 import { formatPrice, formatRelativeDate, parsePrice } from "@/lib/format";
 import type { ShoppingListSummary } from "@/lib/listas";
+import { listSchema } from "@/lib/schemas";
 
 const CELEBRATION_MS = 1100;
 const NEW_LIST_PATH = "/listas/nueva";
@@ -202,9 +205,8 @@ function CreateListModal({ open, onClose, onCreated }: {
   onCreated: (nameList: string) => void;
 }) {
   const ids = useId();
-  const [name, setName] = useState("");
-  const [price, setPrice] = useState("");
-  const [errors, setErrors] = useState<{ name?: string; price?: string }>({});
+  const { register, handleSubmit, reset, setError, formState: { errors } } =
+    useForm({ resolver: zodResolver(listSchema), defaultValues: { name: "", price: "" } });
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -212,56 +214,43 @@ function CreateListModal({ open, onClose, onCreated }: {
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) {
-      setName("");
-      setPrice("");
-      setErrors({});
-      setDone(false);
-    }
+    if (open) setDone(false);
   }
+  useEffect(() => {
+    if (open) reset();
+  }, [open, reset]);
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    // Mismas reglas que el backend: nombre obligatorio (máx. 100), único por usuario; precio obligatorio
-    const nameList = name.trim();
-    const referencePrice = parsePrice(price);
-    const next: typeof errors = {};
-    if (!nameList) next.name = "Ingresá un nombre.";
-    else if (nameList.length > 100) next.name = "Máximo 100 caracteres.";
-    if (Number.isNaN(referencePrice)) next.price = "Ingresá un precio de referencia.";
-    else if (referencePrice < 0) next.price = "El precio no puede ser negativo.";
-    setErrors(next);
-    if (Object.keys(next).length > 0) return;
-
+  const submit = handleSubmit(({ name, price }) => {
     startTransition(async () => {
-      const result = await createList(nameList, referencePrice).catch(() => ({ ok: false as const, field: undefined, message: undefined }));
-      if (!result.ok) return setErrors({ [result.field ?? "name"]: result.message ?? "No se pudo crear la lista." });
+      const result = await createList(name, parsePrice(price))
+        .catch(() => ({ ok: false as const, field: undefined, message: undefined }));
+      if (!result.ok) return setError(result.field ?? "name", { message: result.message ?? "No se pudo crear la lista." });
       setDone(true);
-      setTimeout(() => onCreated(nameList), CELEBRATION_MS);
+      setTimeout(() => onCreated(name), CELEBRATION_MS);
     });
-  }
+  });
 
   return (
     <Modal open={open} onClose={onClose} labelledBy={`${ids}-titulo`}>
       <Changuito state={done ? "happy" : "idle"} className="mx-auto h-auto w-24" />
       <h2 id={`${ids}-titulo`} className="font-titulo text-[22px] font-extrabold">Nueva lista</h2>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-nombre`} className="text-[13px] font-semibold">Nombre de la lista</label>
-          <input id={`${ids}-nombre`} value={name} onChange={(e) => setName(e.target.value)} maxLength={100}
+          <input id={`${ids}-nombre`} {...register("name")} maxLength={100}
             placeholder="Ej.: Cena familiar" autoFocus aria-invalid={!!errors.name || undefined}
             aria-describedby={errors.name ? `${ids}-nombre-error` : undefined}
             className="h-12 rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
-          {errors.name && <span id={`${ids}-nombre-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.name}</span>}
+          {errors.name && <span id={`${ids}-nombre-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.name.message}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-precio`} className="text-[13px] font-semibold">Precio de referencia</label>
-          <input id={`${ids}-precio`} value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal"
+          <input id={`${ids}-precio`} {...register("price")} inputMode="decimal"
             placeholder="$ 0" aria-invalid={!!errors.price || undefined}
             aria-describedby={errors.price ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
             className="h-12 rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
           {errors.price
-            ? <span id={`${ids}-precio-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.price}</span>
+            ? <span id={`${ids}-precio-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.price.message}</span>
             : <span id={`${ids}-precio-ayuda`} className="text-xs text-texto-suave dark:text-noche-suave">Cuánto esperás gastar. Te sirve para comparar.</span>}
         </div>
         <div className="flex flex-wrap justify-end gap-2.5">
