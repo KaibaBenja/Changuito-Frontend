@@ -2,11 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeftIcon, MapPinIcon } from "@/components/ui/Icons";
+import { OfferList } from "@/components/productos/OfferList";
+import { ArrowLeftIcon } from "@/components/ui/Icons";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import { getCategories, getPrices, getProducts } from "@/lib/catalogo";
-import { getRetails, retailAddress } from "@/lib/comercios";
-import { formatDate, formatPrice, plural } from "@/lib/format";
+import { getRetails } from "@/lib/comercios";
+import { formatPrice, plural } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Producto · Changuito" };
 
@@ -66,34 +67,7 @@ async function Product({ params }: { params: PageProps<"/productos/[id]">["param
         <p className="text-sm text-texto-suave">
           {offers.length > 0 ? `${plural(offers.length, "comercio", "comercios")}, del más barato al más caro` : "Todavía no hay precios para este producto"}
         </p>
-        <ul className="mt-3 flex flex-col divide-y divide-borde">
-          {offers.map(({ price, retail }) => (
-            <li key={price.id} className="flex items-start justify-between gap-3 py-3.5">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/comercios/${retail.id}`} className="font-bold hover:text-verde hover:underline">{retail.name}</Link>
-                  {price.value === cheapest && <span className="rounded-md bg-verde px-2 py-0.5 text-[11px] font-bold text-white">Más barato</span>}
-                </div>
-                <p className="mt-0.5 flex items-center gap-1 text-[13px] text-texto-suave">
-                  <MapPinIcon size={14} className="shrink-0" /> {retailAddress(retail)} · {retail.zone}
-                </p>
-                <p className="mt-1 text-xs text-texto-suave">
-                  {price.source} · <span suppressHydrationWarning>actualizado {formatDate(price.lastModifiedAt)}</span>
-                </p>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="font-titulo text-xl font-extrabold tabular-nums">{formatPrice(price.value)}</p>
-                {price.value > cheapest && <p className="text-xs text-naranja-texto">+{formatPrice(price.value - cheapest)}</p>}
-              </div>
-            </li>
-          ))}
-          {missing.map((retail) => (
-            <li key={retail.id} className="flex items-center justify-between gap-3 py-3.5 text-sm">
-              <Link href={`/comercios/${retail.id}`} className="font-semibold text-texto-suave hover:text-verde hover:underline">{retail.name}</Link>
-              <span className="text-naranja-texto">Sin precio</span>
-            </li>
-          ))}
-        </ul>
+        <OfferList product={product} offers={offers} missing={missing} />
       </section>
     </>
   );
