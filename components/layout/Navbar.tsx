@@ -12,6 +12,7 @@ const links = [
   { href: "/listas/nueva", label: "Crear lista" },
   { href: "/productos", label: "Productos" },
   { href: "/mapa", label: "Mapa" },
+  { href: "/sugerencias", label: "Sugerencias" },
   { href: "/mi-cuenta", label: "Mi cuenta" },
 ];
 

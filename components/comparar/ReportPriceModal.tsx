@@ -5,6 +5,7 @@ import { Field, ModalButtons } from "@/components/ui/Form";
 import { MapPinIcon, StoreIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
+import { addSuggestion } from "@/hooks/useSuggestions";
 import type { Price, Product } from "@/lib/catalogo";
 import { retailAddress, type Retail } from "@/lib/comercios";
 import { formatPrice, parsePrice } from "@/lib/format";
@@ -40,13 +41,14 @@ export function ReportPriceModal({ target, onClose, onSent }: {
     const newValue = parsePrice(value);
     if (Number.isNaN(newValue) || newValue <= 0) return setError("Ingresá el precio que viste en góndola.");
     if (Math.abs(newValue - shown.price.value) < 1) return setError("Es igual al precio publicado. Revisá el monto.");
-    // TODO: apiFetch("/reports", { method: "POST", json: { priceId: shown.price.id, newValue, description: description.trim() || null } })
+    // Con el backend: apiFetch("/reports", { method: "POST", json: ... }) desde un Server Action
+    addSuggestion({ priceId: shown.price.id, newValue, description: description.trim() || null });
     onSent();
   }
 
   return (
     <Modal open={target !== null} onClose={onClose} labelledBy={`${ids}-titulo`}>
-      <h2 id={`${ids}-titulo`} className="font-titulo text-[22px] font-extrabold">Reportar precio incorrecto</h2>
+      <h2 id={`${ids}-titulo`} className="font-titulo text-[22px] font-extrabold">Sugerir precio</h2>
       <p className="-mt-2 text-sm text-texto-suave">Si viste otro precio en góndola, contanos cuál es. Lo revisa el equipo de Changuito.</p>
 
       {shown && (
@@ -82,7 +84,7 @@ export function ReportPriceModal({ target, onClose, onSent }: {
             placeholder="Ej.: había una promo 2x1 con tarjeta"
             className="w-full resize-none rounded-xl border border-borde px-3.5 py-3 outline-verde focus:outline-2" />
         </Field>
-        <ModalButtons onCancel={onClose} submitLabel="Enviar reporte" />
+        <ModalButtons onCancel={onClose} submitLabel="Enviar sugerencia" />
       </form>
     </Modal>
   );
