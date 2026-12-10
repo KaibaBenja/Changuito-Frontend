@@ -19,8 +19,8 @@ const links = [
 export default function Navbar() {
   const pathname = usePathname();
 
-  // En login y registro no mostramos la navegación (igual que en el prototipo)
-  if (pathname === "/login" || pathname === "/register") return null;
+  // En login y registro no mostramos la navegación (igual que en el prototipo); /admin tiene la suya
+  if (pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin")) return null;
 
   return (
     <header className="bg-verde text-crema">

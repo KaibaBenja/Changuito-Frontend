@@ -3,18 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Changuito } from "@/components/auth/Changuito";
+import { SUGGESTION_BADGE, SuggestionBadge } from "@/components/sugerencias/SuggestionBadge";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import { useSuggestions } from "@/hooks/useSuggestions";
 import type { Price, Product } from "@/lib/catalogo";
 import type { Retail } from "@/lib/comercios";
 import { formatDate, formatPrice, plural } from "@/lib/format";
 import { SUGGESTION_STATUS, type SuggestionStatus } from "@/lib/sugerencias";
-
-const STATUS: Record<SuggestionStatus, { label: string; filter: string; className: string }> = {
-  [SUGGESTION_STATUS.pending]: { label: "Pendiente", filter: "Pendientes", className: "bg-mostaza text-[#3A2A08]" },
-  [SUGGESTION_STATUS.approved]: { label: "Aprobada", filter: "Aprobadas", className: "bg-verde text-white" },
-  [SUGGESTION_STATUS.rejected]: { label: "Rechazada", filter: "Rechazadas", className: "bg-naranja/15 text-naranja-texto" },
-};
 
 export function SuggestionsView({ products, prices, retails }: {
   products: Product[];
@@ -52,7 +47,7 @@ export function SuggestionsView({ products, prices, retails }: {
           {Object.values(SUGGESTION_STATUS).map((value) => (
             <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)}
               className={chip(status === value)}>
-              {STATUS[value].filter}
+              {SUGGESTION_BADGE[value].filter}
             </button>
           ))}
         </div>
@@ -71,9 +66,7 @@ export function SuggestionsView({ products, prices, retails }: {
                   </h2>
                   <p className="text-[13px] text-texto-suave">{retail.name} · <span suppressHydrationWarning>{formatDate(suggestion.createdAt)}</span></p>
                 </div>
-                <span className={`rounded-md px-2 py-1 text-xs font-bold ${STATUS[suggestion.status].className}`}>
-                  {STATUS[suggestion.status].label}
-                </span>
+                <SuggestionBadge status={suggestion.status} />
               </div>
               <dl className="flex flex-wrap gap-x-8 gap-y-2 border-t border-dashed border-borde pt-3">
                 <div>

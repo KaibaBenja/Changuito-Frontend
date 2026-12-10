@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { TOKEN_COOKIE } from "@/lib/api";
+import { isAdminToken } from "@/lib/role";
 
 // Rutas que se ven sin sesión. Todas las demás piden haber iniciado sesión.
 const PUBLIC_ROUTES = ["/login", "/register"];
@@ -38,6 +39,11 @@ export function proxy(request: NextRequest) {
   }
 
   if (loggedIn && isPublic) {
+    return NextResponse.redirect(new URL(HOME, request.url));
+  }
+
+  // /admin es solo para el rol Admin
+  if ((pathname === "/admin" || pathname.startsWith("/admin/")) && !isAdminToken(token)) {
     return NextResponse.redirect(new URL(HOME, request.url));
   }
 

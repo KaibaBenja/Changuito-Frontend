@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { SAMPLE_SUGGESTIONS, SUGGESTION_STATUS, type Suggestion } from "@/lib/sugerencias";
+import { SAMPLE_SUGGESTIONS, SUGGESTION_STATUS, type Suggestion, type SuggestionStatus } from "@/lib/sugerencias";
 
 // Mientras no esté conectado el backend, las sugerencias se guardan en este navegador.
 
@@ -28,10 +28,18 @@ function subscribe(listener: () => void) {
 }
 
 export function addSuggestion(data: Pick<Suggestion, "priceId" | "newValue" | "description">) {
-  cache = [
+  save([
     { ...data, id: crypto.randomUUID(), status: SUGGESTION_STATUS.pending, createdAt: new Date().toISOString() },
     ...read(),
-  ];
+  ]);
+}
+
+export function setSuggestionStatus(id: string, status: SuggestionStatus) {
+  save(read().map((s) => (s.id === id ? { ...s, status } : s)));
+}
+
+function save(next: Suggestion[]) {
+  cache = next;
   try {
     localStorage.setItem(KEY, JSON.stringify(cache));
   } catch {
