@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
-import { deleteRetail, saveRetail, type RetailInput } from "@/app/actions/catalogo";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { deleteRetail, saveRetail } from "@/app/actions/catalogo";
 import { AdminHeader, ConfirmDelete, inputClass, RowActions } from "@/components/admin/shared";
 import { Field, ModalButtons } from "@/components/ui/Form";
 import { Modal } from "@/components/ui/Modal";
@@ -9,6 +11,7 @@ import { Toast, useToast } from "@/components/ui/Toast";
 import { useNow } from "@/hooks/useNow";
 import { retailAddress, type Retail } from "@/lib/comercios";
 import { normalizeText, plural } from "@/lib/format";
+import { retailSchema, type RetailInput } from "@/lib/schemas";
 
 const SOURCES = ["API", "Web scraping", "Carga manual"];
 const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -62,7 +65,7 @@ export function RetailsAdmin({ retails }: { retails: Retail[] }) {
   return (
     <>
       <AdminHeader title="Gestión de supermercados" action="Nuevo supermercado" onAction={() => setEditing(toInput())} />
-      <section aria-label="Supermercados" className="appear rounded-2xl border border-borde bg-white p-5">
+      <section aria-label="Supermercados" className="appear rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-5">
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex-[1_1_220px] sm:max-w-sm">
             <span className="sr-only">Buscar supermercado, zona o dirección</span>
@@ -75,25 +78,25 @@ export function RetailsAdmin({ retails }: { retails: Retail[] }) {
               {SOURCES.map((s) => <option key={s}>{s}</option>)}
             </select>
           </label>
-          <span className="text-sm text-texto-suave" aria-live="polite">{plural(visible.length, "supermercado", "supermercados")}</span>
+          <span className="text-sm text-texto-suave dark:text-noche-suave" aria-live="polite">{plural(visible.length, "supermercado", "supermercados")}</span>
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="text-xs text-texto-suave">
-              <tr className="border-b border-borde">
+            <thead className="text-xs text-texto-suave dark:text-noche-suave">
+              <tr className="border-b border-borde dark:border-noche-borde">
                 {["Supermercado", "Dirección", "Zona", "Fuente de datos", "Horario hoy", "Acciones"].map((h) => (
                   <th key={h} scope="col" className="px-2 py-2 font-semibold">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-borde">
+            <tbody className="divide-y divide-borde dark:divide-noche-borde">
               {visible.map((r) => (
                 <tr key={r.id}>
                   <th scope="row" className="px-2 py-3 font-bold">{r.name}</th>
                   <td className="px-2 py-3">{retailAddress(r)}</td>
                   <td className="px-2 py-3">{r.zone}</td>
-                  <td className="px-2 py-3 text-texto-suave">{r.dataSource ?? "—"}</td>
-                  <td className="px-2 py-3 tabular-nums text-texto-suave">{todayHours(r)}</td>
+                  <td className="px-2 py-3 text-texto-suave dark:text-noche-suave">{r.dataSource ?? "—"}</td>
+                  <td className="px-2 py-3 tabular-nums text-texto-suave dark:text-noche-suave">{todayHours(r)}</td>
                   <td className="px-2 py-3">
                     <RowActions name={r.name} onEdit={() => setEditing(toInput(r))} onDelete={() => setToDelete(r)} />
                   </td>
@@ -102,7 +105,7 @@ export function RetailsAdmin({ retails }: { retails: Retail[] }) {
             </tbody>
           </table>
         </div>
-        {visible.length === 0 && <p className="py-10 text-center text-sm text-texto-suave">No hay supermercados para mostrar.</p>}
+        {visible.length === 0 && <p className="py-10 text-center text-sm text-texto-suave dark:text-noche-suave">No hay supermercados para mostrar.</p>}
       </section>
 
       <Modal open={editing !== null} onClose={() => setEditing(null)} labelledBy="comercio-titulo">
@@ -124,35 +127,30 @@ function RetailForm({ initial, onCancel, onSaved }: {
   onCancel: () => void;
   onSaved: (name: string) => void;
 }) {
-  const [values, setValues] = useState(initial);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [message, setMessage] = useState<string | null>(null);
+  const { register, handleSubmit, setError, formState: { errors } } =
+    useForm<RetailInput>({ resolver: zodResolver(retailSchema), defaultValues: initial });
   const [pending, startTransition] = useTransition();
 
-  function submit(e: FormEvent) {
-    e.preventDefault();
+  const submit = handleSubmit((values) => {
     startTransition(async () => {
       const result = await saveRetail(values);
-      if (result.ok) return onSaved(values.name.trim());
-      setErrors(result.errors ?? {});
-      setMessage(result.message ?? null);
+      if (result.ok) return onSaved(values.name);
+      for (const [name, message] of Object.entries(result.errors ?? {})) setError(name as keyof RetailInput, { message });
+      if (result.message) setError("root", { message: result.message });
     });
-  }
+  });
 
   const bind = (field: TextField) => ({
     id: `comercio-${field}`,
-    value: values[field],
-    onChange: (e: { target: { value: string } }) => setValues((v) => ({ ...v, [field]: e.target.value })),
+    ...register(field),
     "aria-invalid": !!errors[field] || undefined,
     "aria-describedby": errors[field] ? `comercio-${field}-error` : undefined,
     className: inputClass,
   });
-
-  const setHour = (day: number, key: "opening" | "closing", value: string) =>
-    setValues((v) => ({ ...v, hours: v.hours.map((h, i) => (i === day ? { ...h, [key]: value } : h)) }));
+  const hoursError = errors.hours?.message ?? errors.hours?.root?.message;
 
   const field = (name: TextField, label: string, placeholder?: string) => (
-    <Field id={`comercio-${name}`} label={label} error={errors[name]}>
+    <Field id={`comercio-${name}`} label={label} error={errors[name]?.message}>
       <input {...bind(name)} placeholder={placeholder} />
     </Field>
   );
@@ -177,15 +175,15 @@ function RetailForm({ initial, onCancel, onSaved }: {
         {WEEK.map((day) => (
           <div key={day} className="flex items-center gap-2 text-sm">
             <span className="w-20 shrink-0">{DAYS[day]}</span>
-            <input type="time" aria-label={`${DAYS[day]}: apertura`} value={values.hours[day].opening}
-              onChange={(e) => setHour(day, "opening", e.target.value)} className={inputClass} />
-            <input type="time" aria-label={`${DAYS[day]}: cierre`} value={values.hours[day].closing}
-              onChange={(e) => setHour(day, "closing", e.target.value)} className={inputClass} />
+            <input type="time" aria-label={`${DAYS[day]}: apertura`} {...register(`hours.${day}.opening`)}
+              className={inputClass} />
+            <input type="time" aria-label={`${DAYS[day]}: cierre`} {...register(`hours.${day}.closing`)}
+              className={inputClass} />
           </div>
         ))}
-        {errors.hours && <span role="alert" className="text-xs font-medium text-naranja-texto">{errors.hours}</span>}
+        {hoursError && <span role="alert" className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{hoursError}</span>}
       </fieldset>
-      {message && <p role="alert" className="text-sm font-medium text-naranja-texto">{message}</p>}
+      {errors.root && <p role="alert" className="text-sm font-medium text-naranja-texto dark:text-naranja-claro">{errors.root.message}</p>}
       <ModalButtons onCancel={onCancel} submitLabel="Guardar" pending={pending} />
     </form>
   );

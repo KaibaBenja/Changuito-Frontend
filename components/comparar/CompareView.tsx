@@ -34,7 +34,7 @@ export function CompareView({ list, products, prices, retails }: {
   const [expanded, setExpanded] = useState<string | null>(cheapest?.retail.id ?? null);
 
   const backLink = (
-    <Link href={`/listas/${list.id}`} className="flex w-fit items-center gap-1.5 text-sm font-medium text-texto-suave hover:text-verde">
+    <Link href={`/listas/${list.id}`} className="flex w-fit items-center gap-1.5 text-sm font-medium text-texto-suave dark:text-noche-suave hover:text-verde dark:hover:text-menta">
       <ArrowLeftIcon size={16} /> Volver a la lista
     </Link>
   );
@@ -43,10 +43,10 @@ export function CompareView({ list, products, prices, retails }: {
     return (
       <>
         {backLink}
-        <div className="appear flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-[#C9B79F] bg-white px-6 py-10 text-center">
+        <div className="appear flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-[#C9B79F] dark:border-noche-borde bg-white dark:bg-superficie px-6 py-10 text-center">
           <Changuito state="idle" className="h-auto w-32" />
           <p className="text-[17px] font-bold">Todavía no hay productos para comparar</p>
-          <p className="text-sm text-texto-suave">Agregá productos a la lista y volvé para ver cuánto gastarías en cada comercio.</p>
+          <p className="text-sm text-texto-suave dark:text-noche-suave">Agregá productos a la lista y volvé para ver cuánto gastarías en cada comercio.</p>
           <Link href={`/listas/${list.id}`}
             className="mt-2 flex h-11 items-center gap-1.5 rounded-[10px] bg-verde px-5 text-sm font-bold text-white hover:bg-verde-oscuro">
             <PlusIcon size={16} /> Agregar productos
@@ -64,17 +64,17 @@ export function CompareView({ list, products, prices, retails }: {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-titulo text-[32px] font-extrabold leading-tight">Comparación de precios</h1>
-              <span className="rounded-md bg-verde/10 px-2 py-1 text-xs font-semibold text-verde">{list.nameList}</span>
+              <span className="rounded-md bg-verde/10 px-2 py-1 text-xs font-semibold text-verde dark:text-menta">{list.nameList}</span>
             </div>
-            <p className="mt-1 text-sm text-texto-suave">
+            <p className="mt-1 text-sm text-texto-suave dark:text-noche-suave">
               {plural(list.items.length, "producto", "productos")} · {plural(retails.length, "comercio", "comercios")} · lista editada{" "}
               <span suppressHydrationWarning>{formatRelativeDate(list.lastModifiedAt)}</span>
             </p>
           </div>
-          <div role="tablist" aria-label="Tipo de comparación" className="flex rounded-xl border border-borde bg-white p-1">
+          <div role="tablist" aria-label="Tipo de comparación" className="flex rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-1">
             {([["comercio", "Por comercio"], ["producto", "Producto por producto"]] as const).map(([value, label]) => (
               <button key={value} type="button" role="tab" aria-selected={mode === value} onClick={() => setMode(value)}
-                className={`h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors ${mode === value ? "bg-verde text-white" : "text-texto-suave hover:text-verde"}`}>
+                className={`h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors ${mode === value ? "bg-verde text-white" : "text-texto-suave dark:text-noche-suave hover:text-verde dark:hover:text-menta"}`}>
                 {label}
               </button>
             ))}
@@ -121,7 +121,7 @@ export function CompareView({ list, products, prices, retails }: {
 
       {mode === "comercio" ? (
         <div key="comercio" role="tabpanel" aria-label="Por comercio" className="appear flex flex-col gap-3">
-          <p className="text-sm text-texto-suave">Ordenados de más económico a más caro según el total de tu lista. Tocá uno para ver el detalle.</p>
+          <p className="text-sm text-texto-suave dark:text-noche-suave">Ordenados de más económico a más caro según el total de tu lista. Tocá uno para ver el detalle.</p>
           {comparisons.map((c, i) => (
             <RetailCard key={c.retail.id} comparison={c} rank={i + 1} items={list.items} prices={prices} products={products}
               expanded={expanded === c.retail.id}
@@ -132,16 +132,16 @@ export function CompareView({ list, products, prices, retails }: {
       ) : (
         <div key="producto" role="tabpanel" aria-label="Producto por producto" className="appear flex flex-col gap-4">
           <PriceMatrix items={list.items} retails={comparisons.map((c) => c.retail)} prices={prices} products={products} onReport={setReport} />
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-borde bg-white px-4 py-3">
-            <p className="text-sm text-texto-suave">El total de cada comercio suma solo los productos que tienen precio.</p>
-            <Link href="/mapa" className="flex h-10 items-center gap-1.5 text-sm font-semibold text-verde hover:underline">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4 py-3">
+            <p className="text-sm text-texto-suave dark:text-noche-suave">El total de cada comercio suma solo los productos que tienen precio.</p>
+            <Link href="/mapa" className="flex h-10 items-center gap-1.5 text-sm font-semibold text-verde dark:text-menta hover:underline">
               <MapPinIcon size={16} /> Ver comercios en el mapa
             </Link>
           </div>
         </div>
       )}
 
-      <p className="text-xs text-texto-suave">Fuentes: API, web scraping y carga manual. Por ahora son datos de ejemplo.</p>
+      <p className="text-xs text-texto-suave dark:text-noche-suave">Fuentes: API, web scraping y carga manual. Por ahora son datos de ejemplo.</p>
 
       <ReportPriceModal target={report} onClose={() => setReport(null)}
         onSent={() => { setReport(null); showToast("¡Gracias! La encontrás en Mis sugerencias"); }} />

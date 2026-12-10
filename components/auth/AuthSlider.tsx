@@ -29,12 +29,12 @@ export default function AuthSlider({ initialMode }: { initialMode: Mode }) {
           <Changuito state={registerMascot} className="mx-auto h-auto w-32 md:hidden" />
           <div className="flex flex-col gap-1">
             <h2 className="font-titulo text-2xl font-extrabold">Crear cuenta</h2>
-            <p className="text-sm text-texto-suave">Registrate gratis en menos de un minuto.</p>
+            <p className="text-sm text-texto-suave dark:text-noche-suave">Registrate gratis en menos de un minuto.</p>
           </div>
           <RegisterForm onMascotChange={setRegisterMascot} />
-          <p className={`${styles.mobileSwitch} text-center text-sm text-texto-suave`}>
+          <p className={`${styles.mobileSwitch} text-center text-sm text-texto-suave dark:text-noche-suave`}>
             ¿Ya tenés cuenta?{" "}
-            <button type="button" onClick={() => changeMode("login")} className="font-bold text-verde hover:underline">
+            <button type="button" onClick={() => changeMode("login")} className="font-bold text-verde dark:text-menta hover:underline">
               Iniciá sesión
             </button>
           </p>
@@ -48,12 +48,12 @@ export default function AuthSlider({ initialMode }: { initialMode: Mode }) {
           <Changuito state={loginMascot} className="mx-auto h-auto w-32 md:hidden" />
           <div className="flex flex-col gap-1">
             <h2 className="font-titulo text-2xl font-extrabold">Iniciar sesión</h2>
-            <p className="text-sm text-texto-suave">Ingresá para ver tus listas de compras.</p>
+            <p className="text-sm text-texto-suave dark:text-noche-suave">Ingresá para ver tus listas de compras.</p>
           </div>
           <LoginForm onMascotChange={setLoginMascot} />
-          <p className={`${styles.mobileSwitch} text-center text-sm text-texto-suave`}>
+          <p className={`${styles.mobileSwitch} text-center text-sm text-texto-suave dark:text-noche-suave`}>
             ¿Sos nuevo en Changuito?{" "}
-            <button type="button" onClick={() => changeMode("register")} className="font-bold text-verde hover:underline">
+            <button type="button" onClick={() => changeMode("register")} className="font-bold text-verde dark:text-menta hover:underline">
               Registrate
             </button>
           </p>

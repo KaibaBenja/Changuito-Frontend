@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Producto · Changuito" };
 export default function ProductoPage({ params }: PageProps<"/productos/[id]">) {
   return (
     <main className="mx-auto flex w-full max-w-[860px] flex-col gap-5 px-6 pb-12 pt-8">
-      <Link href="/productos" className="flex w-fit items-center gap-1.5 text-sm font-medium text-texto-suave hover:text-verde">
+      <Link href="/productos" className="flex w-fit items-center gap-1.5 text-sm font-medium text-texto-suave dark:text-noche-suave hover:text-verde dark:hover:text-menta">
         <ArrowLeftIcon size={16} /> Volver a productos
       </Link>
       <Suspense fallback={<ProductSkeleton />}>
@@ -47,26 +47,26 @@ async function Product({ params }: { params: PageProps<"/productos/[id]">["param
 
   return (
     <>
-      <section className="appear flex flex-wrap items-center gap-4 rounded-2xl border border-borde bg-white p-5">
+      <section className="appear flex flex-wrap items-center gap-4 rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-5">
         <ProductThumb product={product} />
         <div className="min-w-0 flex-1">
           <h1 className="font-titulo text-2xl font-extrabold leading-tight">{product.name}</h1>
-          <p className="text-sm text-texto-suave">
+          <p className="text-sm text-texto-suave dark:text-noche-suave">
             {product.brand} · {product.unitOfMeasurement}{category ? ` · ${category.name}` : ""}
           </p>
           {product.description && <p className="mt-1 text-sm">{product.description}</p>}
         </div>
         {cheapest !== undefined && (
-          <p className="w-full text-xs text-texto-suave sm:w-auto sm:text-right">
+          <p className="w-full text-xs text-texto-suave dark:text-noche-suave sm:w-auto sm:text-right">
             Mejor precio
-            <span className="block font-titulo text-[28px] font-extrabold tabular-nums text-verde">{formatPrice(cheapest)}</span>
+            <span className="block font-titulo text-[28px] font-extrabold tabular-nums text-verde dark:text-menta">{formatPrice(cheapest)}</span>
           </p>
         )}
       </section>
 
-      <section aria-labelledby="precios-titulo" className="appear rounded-2xl border border-borde bg-white p-5 [animation-delay:60ms]">
+      <section aria-labelledby="precios-titulo" className="appear rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-5 [animation-delay:60ms]">
         <h2 id="precios-titulo" className="font-titulo text-lg font-extrabold">Precios por comercio</h2>
-        <p className="text-sm text-texto-suave">
+        <p className="text-sm text-texto-suave dark:text-noche-suave">
           {offers.length > 0 ? `${plural(offers.length, "comercio", "comercios")}, del más barato al más caro` : "Todavía no hay precios para este producto"}
         </p>
         <OfferList product={product} offers={offers} missing={missing} />
@@ -78,8 +78,8 @@ async function Product({ params }: { params: PageProps<"/productos/[id]">["param
 function ProductSkeleton() {
   return (
     <div aria-busy="true" aria-label="Cargando el producto" className="flex animate-pulse flex-col gap-5">
-      <span className="h-28 rounded-2xl bg-white/70" />
-      <span className="h-96 rounded-2xl bg-white/70" />
+      <span className="h-28 rounded-2xl bg-white/70 dark:bg-white/10" />
+      <span className="h-96 rounded-2xl bg-white/70 dark:bg-white/10" />
     </div>
   );
 }

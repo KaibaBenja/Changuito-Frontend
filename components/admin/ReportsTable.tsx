@@ -22,7 +22,7 @@ export function ReportsTable({ products, prices, retails }: {
   const [saving, startTransition] = useTransition();
 
   if (!suggestions) {
-    return <span aria-busy="true" aria-label="Cargando los reportes" className="h-72 animate-pulse rounded-2xl bg-white/70" />;
+    return <span aria-busy="true" aria-label="Cargando los reportes" className="h-72 animate-pulse rounded-2xl bg-white/70 dark:bg-white/10" />;
   }
 
   const priceById = new Map(prices.map((p) => [p.id, p]));
@@ -55,19 +55,19 @@ export function ReportsTable({ products, prices, retails }: {
 
   const chip = (active: boolean) =>
     `flex min-h-9 items-center rounded-full border px-3 text-xs font-semibold transition-colors ${
-      active ? "border-verde bg-verde text-white" : "border-borde bg-white text-texto-suave hover:border-verde hover:text-verde"}`;
+      active ? "border-verde bg-verde text-white" : "border-borde dark:border-noche-borde bg-white dark:bg-superficie text-texto-suave dark:text-noche-suave hover:border-verde dark:hover:border-menta hover:text-verde dark:hover:text-menta"}`;
   const filters: [SuggestionStatus | null, string][] = [
     [null, "Todas"],
     ...Object.values(SUGGESTION_STATUS).map((value): [SuggestionStatus, string] => [value, SUGGESTION_BADGE[value].filter]),
   ];
 
   return (
-    <section aria-label="Sugerencias de precio" className="appear rounded-2xl border border-borde bg-white p-5">
+    <section aria-label="Sugerencias de precio" className="appear rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex-[1_1_240px] sm:max-w-sm">
           <span className="sr-only">Buscar por producto o comercio</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar producto o comercio…"
-            className="h-11 w-full rounded-xl border border-borde px-3.5 outline-verde focus:outline-2" />
+            className="h-11 w-full rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2" />
         </label>
         <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-1.5">
           {filters.map(([value, label]) => (
@@ -82,23 +82,23 @@ export function ReportsTable({ products, prices, retails }: {
       {rows.length > 0 ? (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="text-xs text-texto-suave">
-              <tr className="border-b border-borde">
+            <thead className="text-xs text-texto-suave dark:text-noche-suave">
+              <tr className="border-b border-borde dark:border-noche-borde">
                 {["Producto", "Comercio", "Publicado", "Sugerido", "Descripción", "Estado", "Acciones"].map((h) => (
                   <th key={h} scope="col" className="px-2 py-2 font-semibold">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-borde">
+            <tbody className="divide-y divide-borde dark:divide-noche-borde">
               {rows.map(({ suggestion, price, product, retail }) => (
                 <tr key={suggestion.id}>
                   <th scope="row" className="px-2 py-3 font-bold">{product.name}</th>
-                  <td className="px-2 py-3 text-texto-suave">{retail.name} · {retail.zone}</td>
+                  <td className="px-2 py-3 text-texto-suave dark:text-noche-suave">{retail.name} · {retail.zone}</td>
                   <td className="px-2 py-3 tabular-nums">{formatPrice(price.value)}</td>
                   <td className="px-2 py-3">
                     <span className="rounded-md bg-mostaza px-2 py-1 text-xs font-bold tabular-nums text-[#3A2A08]">{formatPrice(suggestion.newValue)}</span>
                   </td>
-                  <td className="max-w-56 px-2 py-3 text-xs text-texto-suave">
+                  <td className="max-w-56 px-2 py-3 text-xs text-texto-suave dark:text-noche-suave">
                     {suggestion.description ?? "—"} · <span suppressHydrationWarning>{formatDate(suggestion.createdAt)}</span>
                   </td>
                   <td className="px-2 py-3"><SuggestionBadge status={suggestion.status} /></td>
@@ -112,7 +112,7 @@ export function ReportsTable({ products, prices, retails }: {
                         <button type="button" disabled={saving}
                           onClick={() => reject(suggestion.id, product.name)}
                           aria-label={`Rechazar sugerencia de ${product.name} en ${retail.name}`}
-                          className="h-9 rounded-[10px] border border-naranja-texto px-3 text-xs font-bold text-naranja-texto hover:bg-naranja/10 disabled:opacity-60">Rechazar</button>
+                          className="h-9 rounded-[10px] border border-naranja-texto px-3 text-xs font-bold text-naranja-texto dark:text-naranja-claro hover:bg-naranja/10 disabled:opacity-60">Rechazar</button>
                       </div>
                     )}
                   </td>
@@ -122,7 +122,7 @@ export function ReportsTable({ products, prices, retails }: {
           </table>
         </div>
       ) : (
-        <p className="py-10 text-center text-sm text-texto-suave">No hay sugerencias para mostrar.</p>
+        <p className="py-10 text-center text-sm text-texto-suave dark:text-noche-suave">No hay sugerencias para mostrar.</p>
       )}
       <Toast message={toast} />
     </section>

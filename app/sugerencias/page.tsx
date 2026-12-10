@@ -15,7 +15,7 @@ export default function SugerenciasPage() {
       <div className="appear flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="font-titulo text-[32px] font-extrabold leading-tight">Mis sugerencias</h1>
-          <p className="max-w-xl text-texto-suave">Los precios que sugeriste y en qué estado está cada uno.</p>
+          <p className="max-w-xl text-texto-suave dark:text-noche-suave">Los precios que sugeriste y en qué estado está cada uno.</p>
         </div>
         {/* Una sugerencia siempre es sobre un precio publicado: se elige desde el producto */}
         <Link href="/productos"
@@ -23,7 +23,7 @@ export default function SugerenciasPage() {
           <PlusIcon size={18} /> Sugerir un precio
         </Link>
       </div>
-      <Suspense fallback={<span aria-busy="true" aria-label="Cargando tus sugerencias" className="h-72 animate-pulse rounded-2xl bg-white/70" />}>
+      <Suspense fallback={<span aria-busy="true" aria-label="Cargando tus sugerencias" className="h-72 animate-pulse rounded-2xl bg-white/70 dark:bg-white/10" />}>
         <Suggestions />
       </Suspense>
     </main>

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Supermercados · Administración · 
 
 export default function AdminSupermercadosPage() {
   return (
-    <Suspense fallback={<span aria-busy="true" aria-label="Cargando los supermercados" className="h-96 animate-pulse rounded-2xl bg-white/70" />}>
+    <Suspense fallback={<span aria-busy="true" aria-label="Cargando los supermercados" className="h-96 animate-pulse rounded-2xl bg-white/70 dark:bg-white/10" />}>
       <Retails />
     </Suspense>
   );

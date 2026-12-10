@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { logoutAction } from "@/app/actions/logout";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useUser } from "@/components/providers/UserProvider";
 
 const links = [
@@ -42,7 +43,7 @@ export default function Navbar() {
                   aria-current={active ? "page" : undefined}
                   className={`flex h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm transition-colors ${
                     active
-                      ? "bg-crema font-bold text-verde"
+                      ? "bg-crema dark:bg-elevado font-bold text-verde dark:text-menta"
                       : "font-medium text-crema hover:bg-white/10"
                   }`}
                 >
@@ -55,6 +56,8 @@ export default function Navbar() {
           <Suspense fallback={null}>
             <UserBadge />
           </Suspense>
+
+          <ThemeToggle />
 
           <form action={logoutAction}>
             <LogoutButton />

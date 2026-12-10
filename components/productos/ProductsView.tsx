@@ -44,7 +44,7 @@ export function ProductsView({ products, categories, best, retailCounts }: {
 
   const chip = (active: boolean) =>
     `flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
-      active ? "border-verde bg-verde text-white" : "border-borde bg-white text-texto-suave hover:border-verde hover:text-verde"}`;
+      active ? "border-verde bg-verde text-white" : "border-borde dark:border-noche-borde bg-white dark:bg-superficie text-texto-suave dark:text-noche-suave hover:border-verde dark:hover:border-menta hover:text-verde dark:hover:text-menta"}`;
 
   return (
     <>
@@ -52,12 +52,12 @@ export function ProductsView({ products, categories, best, retailCounts }: {
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative max-w-[480px] flex-[1_1_280px]">
             <label htmlFor="buscar-en-productos" className="sr-only">Buscar productos</label>
-            <SearchIcon size={18} className="absolute left-3.5 top-[15px] text-texto-suave" />
+            <SearchIcon size={18} className="absolute left-3.5 top-[15px] text-texto-suave dark:text-noche-suave" />
             <input id="buscar-en-productos" type="search" value={query}
               onChange={(e) => updateFilters(e.target.value, categoryId)} placeholder="Buscar producto o marca…"
-              className="h-12 w-full rounded-xl border border-borde bg-white pl-10.5 pr-3.5 outline-verde focus:outline-2" />
+              className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie pl-10.5 pr-3.5 outline-verde focus:outline-2" />
           </div>
-          <span className="text-sm text-texto-suave" aria-live="polite">{plural(visible.length, "producto", "productos")}</span>
+          <span className="text-sm text-texto-suave dark:text-noche-suave" aria-live="polite">{plural(visible.length, "producto", "productos")}</span>
         </div>
         <div role="group" aria-label="Filtrar por categoría" className="flex flex-wrap gap-1.5">
           <button type="button" aria-pressed={!categoryId} onClick={() => updateFilters(query, "")} className={chip(!categoryId)}>
@@ -81,9 +81,9 @@ export function ProductsView({ products, categories, best, retailCounts }: {
           ))}
         </ul>
       ) : (
-        <div className="appear flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-borde bg-white px-6 py-10 text-center">
+        <div className="appear flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-borde dark:border-noche-borde bg-white dark:bg-superficie px-6 py-10 text-center">
           <p className="text-[17px] font-bold">No encontramos productos</p>
-          <p className="text-sm text-texto-suave">Probá con otra búsqueda o categoría.</p>
+          <p className="text-sm text-texto-suave dark:text-noche-suave">Probá con otra búsqueda o categoría.</p>
           <button type="button" onClick={() => updateFilters("", "")}
             className="mt-2 h-11 rounded-[10px] bg-verde px-5 text-sm font-bold text-white hover:bg-verde-oscuro">
             Limpiar filtros

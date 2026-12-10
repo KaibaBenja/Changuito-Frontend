@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, useTransition, type FormEvent } from "react";
+import { saveList } from "@/app/actions/listas";
 import { Changuito } from "@/components/auth/Changuito";
 import { ProductPicker } from "@/components/listas/ProductPicker";
 import { ArrowLeftIcon, ArrowRightIcon, BasketIcon, PencilIcon, TrashIcon, WalletIcon } from "@/components/ui/Icons";
@@ -25,6 +26,7 @@ export function ListDetailView({ initialList, products, categories, prices, reta
 }) {
   const [list, setList] = useState(initialList);
   const [toast, showToast] = useToast();
+  const [saving, startSave] = useTransition();
   const [editing, setEditing] = useState<"name" | "price" | "clear" | null>(null);
 
   const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
@@ -41,16 +43,25 @@ export function ListDetailView({ initialList, products, categories, prices, reta
 
   const totalUnits = list.items.reduce((sum, item) => sum + item.amount, 0);
 
+  // Se muestra el cambio al instante y se guarda en segundo plano
   function touch(changes: Partial<ShoppingListDetail>) {
-    setList((prev) => {
-      const next = { ...prev, ...changes, lastModifiedAt: new Date().toISOString() };
-      return { ...next, itemsCount: next.items.length };
+    const previous = list;
+    const next = { ...list, ...changes, lastModifiedAt: new Date().toISOString() };
+    setList({ ...next, itemsCount: next.items.length });
+    startSave(async () => {
+      const { nameList, referencePrice, items } = next;
+      const result = await saveList(list.id, {
+        nameList, referencePrice, items: items.map(({ productId, amount }) => ({ productId, amount })),
+      }).catch(() => ({ ok: false, message: undefined }));
+      if (!result.ok) {
+        setList(previous);
+        showToast(result.message ?? "No se pudo guardar. Probá de nuevo.");
+      }
     });
   }
 
   function addProduct(productId: string) {
     const existing = list.items.find((i) => i.productId === productId);
-    // TODO: apiFetch(`/shopping-lists/${list.id}/items`, { method: "POST", json: { productId, amount: 1 } })
     touch({
       items: existing
         ? list.items.map((i) => (i.productId === productId ? { ...i, amount: i.amount + 1 } : i))
@@ -60,12 +71,10 @@ export function ListDetailView({ initialList, products, categories, prices, reta
   }
 
   function changeAmount(productId: string, amount: number) {
-    // TODO: apiFetch(`/shopping-lists/${list.id}/items/${itemId}`, { method: "PUT", json: { amount } })
     touch({ items: list.items.map((i) => (i.productId === productId ? { ...i, amount } : i)) });
   }
 
   function removeProduct(productId: string) {
-    // TODO: apiFetch(`/shopping-lists/${list.id}/items/${itemId}`, { method: "DELETE" })
     touch({ items: list.items.filter((i) => i.productId !== productId) });
     showToast(`${productById.get(productId)?.name ?? "Producto"} salió de la lista`);
   }
@@ -77,7 +86,7 @@ export function ListDetailView({ initialList, products, categories, prices, reta
   return (
     <>
       <div className="appear flex flex-col gap-3">
-        <Link href="/listas" className="flex w-fit items-center gap-1.5 text-sm font-medium text-texto-suave hover:text-verde">
+        <Link href="/listas" className="flex w-fit items-center gap-1.5 text-sm font-medium text-texto-suave dark:text-noche-suave hover:text-verde dark:hover:text-menta">
           <ArrowLeftIcon size={16} /> Mis listas
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -85,13 +94,14 @@ export function ListDetailView({ initialList, products, categories, prices, reta
             <div className="flex items-center gap-2">
               <h1 className="truncate font-titulo text-[32px] font-extrabold leading-tight">{list.nameList}</h1>
               <button type="button" onClick={() => setEditing("name")} aria-label="Cambiar el nombre de la lista"
-                className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-borde bg-white text-verde hover:bg-crema">
+                className="grid size-11 shrink-0 place-items-center rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie text-verde dark:text-menta hover:bg-crema dark:hover:bg-elevado">
                 <PencilIcon size={18} />
               </button>
             </div>
-            <p className="mt-1 text-sm text-texto-suave">
+            <p className="mt-1 text-sm text-texto-suave dark:text-noche-suave">
               Modificada <span suppressHydrationWarning>{formatRelativeDate(list.lastModifiedAt)}</span>
               {" · "}{plural(list.items.length, "producto", "productos")} · {plural(totalUnits, "artículo", "artículos")}
+              <span role="status">{saving ? " · Guardando…" : ""}</span>
             </p>
           </div>
           {list.items.length > 0 ? (
@@ -173,15 +183,15 @@ export function ListDetailView({ initialList, products, categories, prices, reta
           </section>
 
           {/* Productos */}
-          <section aria-labelledby="productos-titulo" className="appear overflow-hidden rounded-2xl border border-borde bg-white [animation-delay:120ms]">
-            <div className="flex items-center justify-between gap-3 border-b border-borde px-4 py-3.5">
+          <section aria-labelledby="productos-titulo" className="appear overflow-hidden rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie [animation-delay:120ms]">
+            <div className="flex items-center justify-between gap-3 border-b border-borde dark:border-noche-borde px-4 py-3.5">
               <h2 id="productos-titulo" className="flex items-center gap-2 font-titulo text-base font-extrabold">
                 Productos en la lista
-                <span className="rounded-full bg-crema px-2 py-0.5 text-xs font-semibold text-texto-suave">{list.items.length}</span>
+                <span className="rounded-full bg-crema dark:bg-elevado px-2 py-0.5 text-xs font-semibold text-texto-suave dark:text-noche-suave">{list.items.length}</span>
               </h2>
               {list.items.length > 0 && (
                 <button type="button" onClick={() => setEditing("clear")}
-                  className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-texto-suave hover:text-naranja-texto">
+                  className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-texto-suave dark:text-noche-suave hover:text-naranja-texto dark:hover:text-naranja-claro">
                   <TrashIcon size={15} /> Vaciar lista
                 </button>
               )}
@@ -191,7 +201,7 @@ export function ListDetailView({ initialList, products, categories, prices, reta
               <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
                 <Changuito state="idle" className="h-auto w-28" />
                 <p className="font-bold">Tu changuito está vacío</p>
-                <p className="text-sm text-texto-suave">Buscá productos en el panel y después compará precios.</p>
+                <p className="text-sm text-texto-suave dark:text-noche-suave">Buscá productos en el panel y después compará precios.</p>
               </div>
             ) : (
               <ul>
@@ -200,24 +210,24 @@ export function ListDetailView({ initialList, products, categories, prices, reta
                   if (!product) return null;
                   const price = best[product.id];
                   return (
-                    <li key={item.id} className="row-in group flex flex-wrap items-center gap-3 border-b border-borde/70 px-4 py-3 last:border-0 hover:bg-crema/40 sm:flex-nowrap sm:gap-4">
+                    <li key={item.id} className="row-in group flex flex-wrap items-center gap-3 border-b border-borde/70 dark:border-noche-borde px-4 py-3 last:border-0 hover:bg-crema/40 dark:hover:bg-elevado sm:flex-nowrap sm:gap-4">
                       <ProductThumb product={product} />
                       <div className="min-w-0 flex-1 basis-[calc(100%-4.5rem)] sm:basis-auto">
                         <p className="truncate text-sm font-semibold">{product.name}</p>
-                        <p className="truncate text-xs text-texto-suave">{product.brand} · {product.unitOfMeasurement}</p>
-                        <p className="mt-0.5 text-xs text-verde sm:hidden">{price ? `desde ${formatPrice(price)}` : "Sin precio"}</p>
+                        <p className="truncate text-xs text-texto-suave dark:text-noche-suave">{product.brand} · {product.unitOfMeasurement}</p>
+                        <p className="mt-0.5 text-xs text-verde dark:text-menta sm:hidden">{price ? `desde ${formatPrice(price)}` : "Sin precio"}</p>
                       </div>
                       <div className="hidden w-24 text-right sm:block">
                         <p className="text-sm font-medium tabular-nums">{price ? formatPrice(price) : "—"}</p>
-                        <p className="text-[11px] text-texto-suave">mejor precio</p>
+                        <p className="text-[11px] text-texto-suave dark:text-noche-suave">mejor precio</p>
                       </div>
                       <div className="ml-15 sm:ml-0"><QuantityStepper value={item.amount} onChange={(v) => changeAmount(product.id, v)} label={`Cantidad de ${product.name}`} /></div>
                       <div className="ml-auto text-right sm:ml-0 sm:w-24">
                         <p className="text-sm font-bold tabular-nums">{price ? formatPrice(price * item.amount) : "—"}</p>
-                        <p className="text-[11px] text-texto-suave">subtotal</p>
+                        <p className="text-[11px] text-texto-suave dark:text-noche-suave">subtotal</p>
                       </div>
                       <button type="button" onClick={() => removeProduct(product.id)} aria-label={`Quitar ${product.name}`}
-                        className="grid size-10 place-items-center rounded-[10px] text-naranja-texto hover:bg-crema md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+                        className="grid size-10 place-items-center rounded-[10px] text-naranja-texto dark:text-naranja-claro hover:bg-crema dark:hover:bg-elevado md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
                         <TrashIcon size={17} />
                       </button>
                     </li>
@@ -230,8 +240,8 @@ export function ListDetailView({ initialList, products, categories, prices, reta
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-6">
           <ProductPicker products={products} categories={categories} best={best} items={list.items} onAdd={addProduct} onToast={showToast} />
-          <p className="rounded-2xl border border-mostaza/50 bg-mostaza/15 p-4 text-xs leading-relaxed text-texto-suave">
-            <strong className="block text-sm text-verde">Tip de Changuito</strong>
+          <p className="rounded-2xl border border-mostaza/50 bg-mostaza/15 p-4 text-xs leading-relaxed text-texto-suave dark:text-noche-suave">
+            <strong className="block text-sm text-verde dark:text-menta">Tip de Changuito</strong>
             El &quot;mejor precio&quot; es el más bajo publicado entre todos los comercios. En la comparación ves el total en cada uno.
           </p>
         </div>
@@ -256,10 +266,10 @@ export function ListDetailView({ initialList, products, categories, prices, reta
       <Modal open={editing === "clear"} onClose={() => setEditing(null)} labelledBy="vaciar-titulo" role="alertdialog">
         <Changuito state="private" className="mx-auto h-auto w-24" />
         <h2 id="vaciar-titulo" className="font-titulo text-xl font-extrabold">¿Vaciar la lista?</h2>
-        <p className="leading-relaxed text-texto-suave">Se quitan todos los productos. El nombre y el precio de referencia se mantienen.</p>
+        <p className="leading-relaxed text-texto-suave dark:text-noche-suave">Se quitan todos los productos. El nombre y el precio de referencia se mantienen.</p>
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={() => setEditing(null)}
-            className="h-11.5 rounded-[10px] border border-borde bg-white px-4.5 text-sm font-semibold hover:bg-crema">Cancelar</button>
+            className="h-11.5 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4.5 text-sm font-semibold hover:bg-crema dark:hover:bg-elevado">Cancelar</button>
           <button type="button" onClick={() => { touch({ items: [] }); setEditing(null); showToast("Lista vaciada"); }}
             className="h-11.5 rounded-[10px] bg-naranja-texto px-4.5 text-sm font-bold text-white hover:brightness-90">Vaciar lista</button>
         </div>
@@ -298,7 +308,7 @@ function RenameModal({ open, current, onClose, onSave }: {
           <input id={`${ids}-nombre`} value={value} maxLength={100} autoFocus
             onChange={(e) => { setValue(e.target.value); setError(null); }}
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-nombre-error` : undefined}
-            className="h-12 w-full rounded-xl border border-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja" />
+            className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
         </Field>
         <ModalButtons onCancel={onClose} submitLabel="Guardar" />
       </form>
@@ -334,7 +344,7 @@ function ReferencePriceModal({ open, current, onClose, onSave }: {
           <input id={`${ids}-precio`} value={value} inputMode="decimal" autoFocus placeholder="$ 0"
             onChange={(e) => { setValue(e.target.value); setError(null); }}
             aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
-            className="h-12 w-full rounded-xl border border-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja" />
+            className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
         </Field>
         <ModalButtons onCancel={onClose} submitLabel="Guardar" />
       </form>
