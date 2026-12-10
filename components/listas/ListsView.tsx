@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useId, useState, type CSSProperties, type FormEvent } from "react";
+import { Suspense, useEffect, useId, useState, useTransition, type CSSProperties, type FormEvent } from "react";
+import { createList, deleteList } from "@/app/actions/listas";
 import { Changuito } from "@/components/auth/Changuito";
 import { useUser } from "@/components/providers/UserProvider";
 import { Modal } from "@/components/ui/Modal";
@@ -10,15 +11,14 @@ import { formatPrice, formatRelativeDate, parsePrice } from "@/lib/format";
 import type { ShoppingListSummary } from "@/lib/listas";
 
 const CELEBRATION_MS = 1100;
-const REMOVE_MS = 260;
 const NEW_LIST_PATH = "/listas/nueva";
 
-export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[] }) {
-  const [lists, setLists] = useState(initialLists);
+export function ListsView({ initialLists: lists }: { initialLists: ShoppingListSummary[] }) {
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [toDelete, setToDelete] = useState<ShoppingListSummary | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [deleting, startDelete] = useTransition();
   const [toast, setToast] = useState<string | null>(null);
 
   const q = query.trim().toLowerCase();
@@ -40,11 +40,10 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
     return () => clearTimeout(timer);
   }, [toast]);
 
-  function handleCreated(list: ShoppingListSummary) {
+  function handleCreated(nameList: string) {
     closeCreate();
     setQuery("");
-    setLists((prev) => [list, ...prev]);
-    setToast(`Lista «${list.nameList}» creada`);
+    setToast(`Lista «${nameList}» creada`);
   }
 
   function confirmDelete() {
@@ -52,12 +51,11 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
     const { id, nameList } = toDelete;
     setToDelete(null);
     setRemovingId(id);
-    // TODO: apiFetch(`/shopping-lists/${id}`, { method: "DELETE" }) cuando exista el endpoint
-    setTimeout(() => {
-      setLists((prev) => prev.filter((l) => l.id !== id));
+    startDelete(async () => {
+      const result = await deleteList(id).catch(() => ({ ok: false, message: "No se pudo eliminar. Probá de nuevo." }));
       setRemovingId(null);
-      setToast(`Lista «${nameList}» eliminada`);
-    }, REMOVE_MS);
+      setToast(result.ok ? `Lista «${nameList}» eliminada` : (result.message ?? "No se pudo eliminar."));
+    });
   }
 
   return (
@@ -95,14 +93,14 @@ export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
           {visible.map((list, i) => (
             <ListCard key={list.id} list={list} index={i} removing={removingId === list.id}
-              onDelete={() => setToDelete(list)} />
+              deleting={deleting} onDelete={() => setToDelete(list)} />
           ))}
         </ul>
       ) : (
         <EmptyState searching={q !== ""} onCreate={() => setCreating(true)} />
       )}
 
-      <CreateListModal open={creating || onNewListPath} existing={lists} onClose={closeCreate} onCreated={handleCreated} />
+      <CreateListModal open={creating || onNewListPath} onClose={closeCreate} onCreated={handleCreated} />
 
       <Modal open={toDelete !== null} onClose={() => setToDelete(null)} labelledBy="eliminar-titulo" role="alertdialog">
         <Changuito state="private" className="mx-auto h-auto w-24" />
@@ -138,8 +136,8 @@ function Greeting() {
   return <span className="text-[15px] text-texto-suave">{user ? `Hola, ${user.name}` : "Hola"}</span>;
 }
 
-function ListCard({ list, index, removing, onDelete }: {
-  list: ShoppingListSummary; index: number; removing: boolean; onDelete: () => void;
+function ListCard({ list, index, removing, deleting, onDelete }: {
+  list: ShoppingListSummary; index: number; removing: boolean; deleting: boolean; onDelete: () => void;
 }) {
   return (
     <li className={`list-card ${removing ? "list-card-out" : ""}`} style={{ "--i": index } as CSSProperties}>
@@ -169,7 +167,7 @@ function ListCard({ list, index, removing, onDelete }: {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
           </Link>
-          <button type="button" onClick={onDelete} aria-label={`Eliminar ${list.nameList}`}
+          <button type="button" onClick={onDelete} disabled={deleting} aria-label={`Eliminar ${list.nameList}`}
             className="grid size-11 place-items-center rounded-[10px] border border-borde bg-white hover:bg-crema">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9461A" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
@@ -198,17 +196,17 @@ function EmptyState({ searching, onCreate }: { searching: boolean; onCreate: () 
   );
 }
 
-function CreateListModal({ open, existing, onClose, onCreated }: {
+function CreateListModal({ open, onClose, onCreated }: {
   open: boolean;
-  existing: ShoppingListSummary[];
   onClose: () => void;
-  onCreated: (list: ShoppingListSummary) => void;
+  onCreated: (nameList: string) => void;
 }) {
   const ids = useId();
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [errors, setErrors] = useState<{ name?: string; price?: string }>({});
   const [done, setDone] = useState(false);
+  const [pending, startTransition] = useTransition();
 
   // Formulario limpio cada vez que se abre
   const [wasOpen, setWasOpen] = useState(open);
@@ -230,17 +228,17 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
     const next: typeof errors = {};
     if (!nameList) next.name = "Ingresá un nombre.";
     else if (nameList.length > 100) next.name = "Máximo 100 caracteres.";
-    else if (existing.some((l) => l.nameList.toLowerCase() === nameList.toLowerCase())) next.name = "Ya tenés una lista con ese nombre.";
     if (Number.isNaN(referencePrice)) next.price = "Ingresá un precio de referencia.";
     else if (referencePrice < 0) next.price = "El precio no puede ser negativo.";
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    // TODO: apiFetch("/shopping-lists", { method: "POST", json: { nameList, referencePrice } }) cuando exista el endpoint
-    setDone(true);
-    setTimeout(() => {
-      onCreated({ id: crypto.randomUUID(), nameList, referencePrice, itemsCount: 0, lastModifiedAt: new Date().toISOString() });
-    }, CELEBRATION_MS);
+    startTransition(async () => {
+      const result = await createList(nameList, referencePrice).catch(() => ({ ok: false as const, field: undefined, message: undefined }));
+      if (!result.ok) return setErrors({ [result.field ?? "name"]: result.message ?? "No se pudo crear la lista." });
+      setDone(true);
+      setTimeout(() => onCreated(nameList), CELEBRATION_MS);
+    });
   }
 
   return (
@@ -271,9 +269,9 @@ function CreateListModal({ open, existing, onClose, onCreated }: {
             className="h-11.5 rounded-[10px] border border-borde bg-white px-4.5 text-sm font-semibold hover:bg-crema">
             Cancelar
           </button>
-          <button type="submit" disabled={done}
+          <button type="submit" disabled={done || pending}
             className="h-11.5 rounded-[10px] bg-verde px-4.5 text-sm font-bold text-white hover:bg-verde-oscuro disabled:opacity-70">
-            {done ? "¡Lista creada!" : "Crear lista"}
+            {done ? "¡Lista creada!" : pending ? "Creando…" : "Crear lista"}
           </button>
         </div>
       </form>

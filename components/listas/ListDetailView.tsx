@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, useTransition, type FormEvent } from "react";
+import { saveList } from "@/app/actions/listas";
 import { Changuito } from "@/components/auth/Changuito";
 import { ProductPicker } from "@/components/listas/ProductPicker";
 import { ArrowLeftIcon, ArrowRightIcon, BasketIcon, PencilIcon, TrashIcon, WalletIcon } from "@/components/ui/Icons";
@@ -25,6 +26,7 @@ export function ListDetailView({ initialList, products, categories, prices, reta
 }) {
   const [list, setList] = useState(initialList);
   const [toast, showToast] = useToast();
+  const [saving, startSave] = useTransition();
   const [editing, setEditing] = useState<"name" | "price" | "clear" | null>(null);
 
   const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
@@ -41,16 +43,25 @@ export function ListDetailView({ initialList, products, categories, prices, reta
 
   const totalUnits = list.items.reduce((sum, item) => sum + item.amount, 0);
 
+  // Se muestra el cambio al instante y se guarda en segundo plano
   function touch(changes: Partial<ShoppingListDetail>) {
-    setList((prev) => {
-      const next = { ...prev, ...changes, lastModifiedAt: new Date().toISOString() };
-      return { ...next, itemsCount: next.items.length };
+    const previous = list;
+    const next = { ...list, ...changes, lastModifiedAt: new Date().toISOString() };
+    setList({ ...next, itemsCount: next.items.length });
+    startSave(async () => {
+      const { nameList, referencePrice, items } = next;
+      const result = await saveList(list.id, {
+        nameList, referencePrice, items: items.map(({ productId, amount }) => ({ productId, amount })),
+      }).catch(() => ({ ok: false, message: undefined }));
+      if (!result.ok) {
+        setList(previous);
+        showToast(result.message ?? "No se pudo guardar. Probá de nuevo.");
+      }
     });
   }
 
   function addProduct(productId: string) {
     const existing = list.items.find((i) => i.productId === productId);
-    // TODO: apiFetch(`/shopping-lists/${list.id}/items`, { method: "POST", json: { productId, amount: 1 } })
     touch({
       items: existing
         ? list.items.map((i) => (i.productId === productId ? { ...i, amount: i.amount + 1 } : i))
@@ -60,12 +71,10 @@ export function ListDetailView({ initialList, products, categories, prices, reta
   }
 
   function changeAmount(productId: string, amount: number) {
-    // TODO: apiFetch(`/shopping-lists/${list.id}/items/${itemId}`, { method: "PUT", json: { amount } })
     touch({ items: list.items.map((i) => (i.productId === productId ? { ...i, amount } : i)) });
   }
 
   function removeProduct(productId: string) {
-    // TODO: apiFetch(`/shopping-lists/${list.id}/items/${itemId}`, { method: "DELETE" })
     touch({ items: list.items.filter((i) => i.productId !== productId) });
     showToast(`${productById.get(productId)?.name ?? "Producto"} salió de la lista`);
   }
@@ -92,6 +101,7 @@ export function ListDetailView({ initialList, products, categories, prices, reta
             <p className="mt-1 text-sm text-texto-suave">
               Modificada <span suppressHydrationWarning>{formatRelativeDate(list.lastModifiedAt)}</span>
               {" · "}{plural(list.items.length, "producto", "productos")} · {plural(totalUnits, "artículo", "artículos")}
+              <span role="status">{saving ? " · Guardando…" : ""}</span>
             </p>
           </div>
           {list.items.length > 0 ? (
