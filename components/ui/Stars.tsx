@@ -27,7 +27,7 @@ export function StarPicker({ value, onChange }: { value: number; onChange: (valu
           <StarIcon size={28} filled={star <= active} />
         </button>
       ))}
-      <span className="ml-1 text-sm text-texto-suave">{active ? `${active} de 5` : "Elegí una puntuación"}</span>
+      <span className="ml-1 text-sm text-texto-suave dark:text-noche-suave">{active ? `${active} de 5` : "Elegí una puntuación"}</span>
     </div>
   );
 }

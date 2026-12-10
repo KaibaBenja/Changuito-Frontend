@@ -53,7 +53,7 @@ export function Modal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose(); // clic en el fondo
       }}
-      className="modal m-auto w-[calc(100%-2rem)] max-w-md rounded-[18px] bg-white p-0 text-texto shadow-2xl"
+      className="modal m-auto w-[calc(100%-2rem)] max-w-md rounded-[18px] bg-white dark:bg-superficie p-0 text-texto dark:text-noche-texto shadow-2xl"
     >
       <div className="flex flex-col gap-4 p-7">{children}</div>
     </dialog>

@@ -41,7 +41,7 @@ export function ProductsAdmin({ products, categories, retailCounts }: {
   return (
     <>
       <AdminHeader title="Gestión de productos" action="Nuevo producto" onAction={() => setEditing(EMPTY)} />
-      <section aria-label="Productos" className="appear rounded-2xl border border-borde bg-white p-5">
+      <section aria-label="Productos" className="appear rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-5">
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex-[1_1_220px] sm:max-w-sm">
             <span className="sr-only">Buscar producto o marca</span>
@@ -54,25 +54,25 @@ export function ProductsAdmin({ products, categories, retailCounts }: {
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
-          <span className="text-sm text-texto-suave" aria-live="polite">{plural(visible.length, "producto", "productos")}</span>
+          <span className="text-sm text-texto-suave dark:text-noche-suave" aria-live="polite">{plural(visible.length, "producto", "productos")}</span>
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="text-xs text-texto-suave">
-              <tr className="border-b border-borde">
+            <thead className="text-xs text-texto-suave dark:text-noche-suave">
+              <tr className="border-b border-borde dark:border-noche-borde">
                 {["Producto", "Marca", "Categoría", "Unidad", "Precios", "Acciones"].map((h) => (
                   <th key={h} scope="col" className="px-2 py-2 font-semibold">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-borde">
+            <tbody className="divide-y divide-borde dark:divide-noche-borde">
               {visible.map((p) => (
                 <tr key={p.id}>
                   <th scope="row" className="px-2 py-3 font-bold">{p.name}</th>
                   <td className="px-2 py-3">{p.brand}</td>
                   <td className="px-2 py-3">{categoryName.get(p.categoryId) ?? "—"}</td>
-                  <td className="px-2 py-3 text-texto-suave">{p.unitOfMeasurement}</td>
-                  <td className="px-2 py-3 text-texto-suave">{plural(retailCounts[p.id] ?? 0, "comercio", "comercios")}</td>
+                  <td className="px-2 py-3 text-texto-suave dark:text-noche-suave">{p.unitOfMeasurement}</td>
+                  <td className="px-2 py-3 text-texto-suave dark:text-noche-suave">{plural(retailCounts[p.id] ?? 0, "comercio", "comercios")}</td>
                   <td className="px-2 py-3">
                     <RowActions name={p.name} onDelete={() => setToDelete(p)}
                       onEdit={() => setEditing({ ...p, description: p.description ?? "" })} />
@@ -82,7 +82,7 @@ export function ProductsAdmin({ products, categories, retailCounts }: {
             </tbody>
           </table>
         </div>
-        {visible.length === 0 && <p className="py-10 text-center text-sm text-texto-suave">No hay productos para mostrar.</p>}
+        {visible.length === 0 && <p className="py-10 text-center text-sm text-texto-suave dark:text-noche-suave">No hay productos para mostrar.</p>}
       </section>
 
       <Modal open={editing !== null} onClose={() => setEditing(null)} labelledBy="producto-titulo">
@@ -143,7 +143,7 @@ function ProductForm({ initial, categories, onCancel, onSaved }: {
       </Field>
       <Field id="producto-image" label="Imagen (URL, opcional)" error={errors.image}><input {...bind("image")} placeholder="https://" /></Field>
       <Field id="producto-description" label="Descripción (opcional)" error={errors.description}><input {...bind("description")} /></Field>
-      {message && <p role="alert" className="text-sm font-medium text-naranja-texto">{message}</p>}
+      {message && <p role="alert" className="text-sm font-medium text-naranja-texto dark:text-naranja-claro">{message}</p>}
       <ModalButtons onCancel={onCancel} submitLabel="Guardar" pending={pending} />
     </form>
   );

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useSuggestions } from "@/hooks/useSuggestions";
 import { SUGGESTION_STATUS } from "@/lib/sugerencias";
 
@@ -16,7 +17,7 @@ export function AdminSidebar() {
   ];
 
   return (
-    <aside className="flex shrink-0 flex-wrap items-center gap-2 bg-texto px-4 py-3 text-crema md:w-60 md:flex-col md:items-stretch md:py-6">
+    <aside className="flex shrink-0 flex-wrap items-center gap-2 bg-texto dark:bg-sombra px-4 py-3 text-crema md:w-60 md:flex-col md:items-stretch md:py-6">
       <p className="flex items-center gap-2 font-titulo text-xl font-extrabold md:mb-3 md:px-2">
         Changuito
         <span className="rounded-md bg-mostaza px-1.5 py-0.5 font-sans text-[11px] font-bold uppercase text-[#3A2A08]">Admin</span>
@@ -30,7 +31,7 @@ export function AdminSidebar() {
                 active ? "bg-verde font-bold text-white" : "font-medium hover:bg-white/10"}`}>
               {link.label}
               {link.badge > 0 && (
-                <span className="rounded-full bg-naranja px-2 text-xs font-bold text-texto">
+                <span className="rounded-full bg-naranja px-2 text-xs font-bold text-texto dark:text-noche-texto">
                   {link.badge}<span className="sr-only"> pendientes</span>
                 </span>
               )}
@@ -38,7 +39,10 @@ export function AdminSidebar() {
           );
         })}
       </nav>
-      <Link href="/listas" className="ml-auto text-sm text-mostaza hover:underline md:ml-0 md:mt-3 md:px-3">← Volver a la app</Link>
+      <div className="ml-auto flex items-center gap-2 md:ml-0 md:mt-3 md:justify-between">
+        <Link href="/listas" className="text-sm text-mostaza hover:underline md:px-3">← Volver a la app</Link>
+        <ThemeToggle />
+      </div>
     </aside>
   );
 }

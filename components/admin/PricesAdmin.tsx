@@ -32,7 +32,7 @@ export function PricesAdmin({ rows }: { rows: Row[] }) {
     <>
       <div className="appear flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-texto-suave">Panel de administración</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-texto-suave dark:text-noche-suave">Panel de administración</p>
           <h1 className="font-titulo text-[32px] font-extrabold leading-tight">Carga de precios</h1>
         </div>
         <button type="button" disabled={pending || drafts === 0}
@@ -42,7 +42,7 @@ export function PricesAdmin({ rows }: { rows: Row[] }) {
         </button>
       </div>
 
-      <section aria-label="Precios" className="appear rounded-2xl border border-borde bg-white p-5">
+      <section aria-label="Precios" className="appear rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-5">
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex-[1_1_220px] sm:max-w-sm">
             <span className="sr-only">Buscar producto o comercio</span>
@@ -53,24 +53,24 @@ export function PricesAdmin({ rows }: { rows: Row[] }) {
             Solo borradores
           </label>
         </div>
-        <p className="mt-3 text-sm text-texto-suave">
+        <p className="mt-3 text-sm text-texto-suave dark:text-noche-suave">
           Los borradores no se ven en la app hasta publicar la tanda.
           {matches.length > PAGE && ` Se muestran ${PAGE} de ${matches.length}: usá el buscador.`}
         </p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="text-xs text-texto-suave">
-              <tr className="border-b border-borde">
+            <thead className="text-xs text-texto-suave dark:text-noche-suave">
+              <tr className="border-b border-borde dark:border-noche-borde">
                 {["Producto", "Comercio", "Publicado", "Borrador"].map((h) => (
                   <th key={h} scope="col" className="px-2 py-2 font-semibold">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-borde">
+            <tbody className="divide-y divide-borde dark:divide-noche-borde">
               {matches.slice(0, PAGE).map((row) => (
                 <tr key={row.id}>
                   <th scope="row" className="px-2 py-2 font-bold">{row.product}</th>
-                  <td className="px-2 py-2 text-texto-suave">{row.retail}</td>
+                  <td className="px-2 py-2 text-texto-suave dark:text-noche-suave">{row.retail}</td>
                   <td className="px-2 py-2 tabular-nums">{formatPrice(row.value)}</td>
                   <td className="px-2 py-2">
                     <DraftCell key={`${row.id}-${row.draft}`} row={row} pending={pending}
@@ -82,7 +82,7 @@ export function PricesAdmin({ rows }: { rows: Row[] }) {
             </tbody>
           </table>
         </div>
-        {matches.length === 0 && <p className="py-10 text-center text-sm text-texto-suave">No hay precios para mostrar.</p>}
+        {matches.length === 0 && <p className="py-10 text-center text-sm text-texto-suave dark:text-noche-suave">No hay precios para mostrar.</p>}
       </section>
       <Toast message={toast} />
     </>
@@ -110,12 +110,12 @@ function DraftCell({ row, pending, onSave, onInvalid }: {
       <input value={text} onChange={(e) => setText(e.target.value)} inputMode="decimal" placeholder="$"
         aria-label={`Nuevo precio de ${name}`}
         className={`h-9 w-28 rounded-[10px] border px-3 tabular-nums outline-verde focus:outline-2 ${
-          row.draft === null ? "border-borde" : "border-mostaza bg-mostaza/20"}`} />
+          row.draft === null ? "border-borde dark:border-noche-borde" : "border-mostaza bg-mostaza/20"}`} />
       <button type="submit" disabled={pending || !text} aria-label={`Guardar borrador de ${name}`}
-        className="h-9 rounded-[10px] border border-borde px-3 text-xs font-bold text-verde hover:bg-crema disabled:opacity-50">Guardar</button>
+        className="h-9 rounded-[10px] border border-borde dark:border-noche-borde px-3 text-xs font-bold text-verde dark:text-menta hover:bg-crema dark:hover:bg-elevado disabled:opacity-50">Guardar</button>
       {row.draft !== null && (
         <button type="button" disabled={pending} onClick={() => onSave(null)} aria-label={`Descartar borrador de ${name}`}
-          className="h-9 rounded-[10px] px-2 text-xs font-bold text-naranja-texto hover:bg-naranja/10">Descartar</button>
+          className="h-9 rounded-[10px] px-2 text-xs font-bold text-naranja-texto dark:text-naranja-claro hover:bg-naranja/10">Descartar</button>
       )}
     </form>
   );

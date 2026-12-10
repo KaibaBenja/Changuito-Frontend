@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Precios · Administración · Changu
 
 export default function AdminPreciosPage() {
   return (
-    <Suspense fallback={<span aria-busy="true" aria-label="Cargando los precios" className="h-96 animate-pulse rounded-2xl bg-white/70" />}>
+    <Suspense fallback={<span aria-busy="true" aria-label="Cargando los precios" className="h-96 animate-pulse rounded-2xl bg-white/70 dark:bg-white/10" />}>
       <Prices />
     </Suspense>
   );

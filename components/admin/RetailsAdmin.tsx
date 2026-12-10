@@ -62,7 +62,7 @@ export function RetailsAdmin({ retails }: { retails: Retail[] }) {
   return (
     <>
       <AdminHeader title="Gestión de supermercados" action="Nuevo supermercado" onAction={() => setEditing(toInput())} />
-      <section aria-label="Supermercados" className="appear rounded-2xl border border-borde bg-white p-5">
+      <section aria-label="Supermercados" className="appear rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-5">
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex-[1_1_220px] sm:max-w-sm">
             <span className="sr-only">Buscar supermercado, zona o dirección</span>
@@ -75,25 +75,25 @@ export function RetailsAdmin({ retails }: { retails: Retail[] }) {
               {SOURCES.map((s) => <option key={s}>{s}</option>)}
             </select>
           </label>
-          <span className="text-sm text-texto-suave" aria-live="polite">{plural(visible.length, "supermercado", "supermercados")}</span>
+          <span className="text-sm text-texto-suave dark:text-noche-suave" aria-live="polite">{plural(visible.length, "supermercado", "supermercados")}</span>
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="text-xs text-texto-suave">
-              <tr className="border-b border-borde">
+            <thead className="text-xs text-texto-suave dark:text-noche-suave">
+              <tr className="border-b border-borde dark:border-noche-borde">
                 {["Supermercado", "Dirección", "Zona", "Fuente de datos", "Horario hoy", "Acciones"].map((h) => (
                   <th key={h} scope="col" className="px-2 py-2 font-semibold">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-borde">
+            <tbody className="divide-y divide-borde dark:divide-noche-borde">
               {visible.map((r) => (
                 <tr key={r.id}>
                   <th scope="row" className="px-2 py-3 font-bold">{r.name}</th>
                   <td className="px-2 py-3">{retailAddress(r)}</td>
                   <td className="px-2 py-3">{r.zone}</td>
-                  <td className="px-2 py-3 text-texto-suave">{r.dataSource ?? "—"}</td>
-                  <td className="px-2 py-3 tabular-nums text-texto-suave">{todayHours(r)}</td>
+                  <td className="px-2 py-3 text-texto-suave dark:text-noche-suave">{r.dataSource ?? "—"}</td>
+                  <td className="px-2 py-3 tabular-nums text-texto-suave dark:text-noche-suave">{todayHours(r)}</td>
                   <td className="px-2 py-3">
                     <RowActions name={r.name} onEdit={() => setEditing(toInput(r))} onDelete={() => setToDelete(r)} />
                   </td>
@@ -102,7 +102,7 @@ export function RetailsAdmin({ retails }: { retails: Retail[] }) {
             </tbody>
           </table>
         </div>
-        {visible.length === 0 && <p className="py-10 text-center text-sm text-texto-suave">No hay supermercados para mostrar.</p>}
+        {visible.length === 0 && <p className="py-10 text-center text-sm text-texto-suave dark:text-noche-suave">No hay supermercados para mostrar.</p>}
       </section>
 
       <Modal open={editing !== null} onClose={() => setEditing(null)} labelledBy="comercio-titulo">
@@ -183,9 +183,9 @@ function RetailForm({ initial, onCancel, onSaved }: {
               onChange={(e) => setHour(day, "closing", e.target.value)} className={inputClass} />
           </div>
         ))}
-        {errors.hours && <span role="alert" className="text-xs font-medium text-naranja-texto">{errors.hours}</span>}
+        {errors.hours && <span role="alert" className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.hours}</span>}
       </fieldset>
-      {message && <p role="alert" className="text-sm font-medium text-naranja-texto">{message}</p>}
+      {message && <p role="alert" className="text-sm font-medium text-naranja-texto dark:text-naranja-claro">{message}</p>}
       <ModalButtons onCancel={onCancel} submitLabel="Guardar" pending={pending} />
     </form>
   );

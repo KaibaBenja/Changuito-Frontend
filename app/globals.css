@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Modo oscuro: se activa con la clase "dark" en <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   /* Colores de Changuito */
   --color-verde: #085A2E;
@@ -12,6 +15,17 @@
   --color-texto-suave: #56625A;
   --color-borde: #DED2C4;
 
+  /* Modo oscuro */
+  --color-noche: #141B16;
+  --color-superficie: #1D2620;
+  --color-elevado: #29342C;
+  --color-sombra: #0D120F;
+  --color-noche-borde: #3A473D;
+  --color-noche-texto: #ECE6DC;
+  --color-noche-suave: #A9B4AB;
+  --color-menta: #74D29C;
+  --color-naranja-claro: #F29B66;
+
   /* Tipografías */
   --font-sans: var(--font-inter), sans-serif;
   --font-titulo: var(--font-jakarta), sans-serif;
@@ -20,6 +34,12 @@
 body {
   background: var(--color-crema);
   color: var(--color-texto);
+}
+
+.dark { color-scheme: dark; }
+.dark body {
+  background: var(--color-noche);
+  color: var(--color-noche-texto);
 }
 
 /* Animación de Changuito (login) */

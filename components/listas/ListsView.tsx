@@ -84,9 +84,9 @@ export function ListsView({ initialLists: lists }: { initialLists: ShoppingListS
           </svg>
           <input id="buscar-listas" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar en mis listas…"
-            className="h-12 w-full rounded-xl border border-borde bg-white pl-10.5 pr-3.5 outline-verde focus:outline-2" />
+            className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie pl-10.5 pr-3.5 outline-verde focus:outline-2" />
         </div>
-        <span className="text-sm text-texto-suave" aria-live="polite">{countText}</span>
+        <span className="text-sm text-texto-suave dark:text-noche-suave" aria-live="polite">{countText}</span>
       </div>
 
       {visible.length > 0 ? (
@@ -105,12 +105,12 @@ export function ListsView({ initialLists: lists }: { initialLists: ShoppingListS
       <Modal open={toDelete !== null} onClose={() => setToDelete(null)} labelledBy="eliminar-titulo" role="alertdialog">
         <Changuito state="private" className="mx-auto h-auto w-24" />
         <h2 id="eliminar-titulo" className="font-titulo text-xl font-extrabold">¿Eliminar «{toDelete?.nameList}»?</h2>
-        <p className="leading-relaxed text-texto-suave">
+        <p className="leading-relaxed text-texto-suave dark:text-noche-suave">
           La lista y sus productos dejarán de verse. Esta acción no se puede deshacer desde la app.
         </p>
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={() => setToDelete(null)}
-            className="h-11.5 rounded-[10px] border border-borde bg-white px-4.5 text-sm font-semibold hover:bg-crema">
+            className="h-11.5 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4.5 text-sm font-semibold hover:bg-crema dark:hover:bg-elevado">
             Cancelar
           </button>
           <button type="button" onClick={confirmDelete}
@@ -121,7 +121,7 @@ export function ListsView({ initialLists: lists }: { initialLists: ShoppingListS
       </Modal>
 
       {toast && (
-        <div role="status" className="toast fixed bottom-6 left-1/2 z-50 flex items-center gap-2.5 rounded-xl bg-texto px-4.5 py-3.5 text-sm text-white shadow-lg">
+        <div role="status" className="toast fixed bottom-6 left-1/2 z-50 flex items-center gap-2.5 rounded-xl bg-texto dark:bg-sombra px-4.5 py-3.5 text-sm text-white shadow-lg">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E7B466" strokeWidth="2.4"
             strokeLinecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
           {toast}
@@ -133,7 +133,7 @@ export function ListsView({ initialLists: lists }: { initialLists: ShoppingListS
 
 function Greeting() {
   const user = useUser();
-  return <span className="text-[15px] text-texto-suave">{user ? `Hola, ${user.name}` : "Hola"}</span>;
+  return <span className="text-[15px] text-texto-suave dark:text-noche-suave">{user ? `Hola, ${user.name}` : "Hola"}</span>;
 }
 
 function ListCard({ list, index, removing, deleting, onDelete }: {
@@ -141,9 +141,9 @@ function ListCard({ list, index, removing, deleting, onDelete }: {
 }) {
   return (
     <li className={`list-card ${removing ? "list-card-out" : ""}`} style={{ "--i": index } as CSSProperties}>
-      <article className="flex h-full flex-col gap-3.5 rounded-2xl border border-borde bg-white p-5">
+      <article className="flex h-full flex-col gap-3.5 rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-5">
         <div className="flex items-start justify-between gap-2">
-          <span className="list-card-icon grid size-11 shrink-0 place-items-center rounded-xl bg-crema">
+          <span className="list-card-icon grid size-11 shrink-0 place-items-center rounded-xl bg-crema dark:bg-elevado">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
               strokeLinecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
           </span>
@@ -153,7 +153,7 @@ function ListCard({ list, index, removing, deleting, onDelete }: {
         </div>
         <div className="flex flex-col gap-1">
           <h2 className="font-titulo text-[19px] font-extrabold leading-tight">{list.nameList}</h2>
-          <p className="text-[13px] text-texto-suave">
+          <p className="text-[13px] text-texto-suave dark:text-noche-suave">
             {list.itemsCount} {list.itemsCount === 1 ? "artículo" : "artículos"} · Modificada {formatRelativeDate(list.lastModifiedAt)}
           </p>
         </div>
@@ -163,12 +163,12 @@ function ListCard({ list, index, removing, deleting, onDelete }: {
             Abrir lista
           </Link>
           <Link href={`/listas/${list.id}`} aria-label={`Editar ${list.nameList}`}
-            className="grid size-11 place-items-center rounded-[10px] border border-borde hover:bg-crema">
+            className="grid size-11 place-items-center rounded-[10px] border border-borde dark:border-noche-borde hover:bg-crema dark:hover:bg-elevado">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
           </Link>
           <button type="button" onClick={onDelete} disabled={deleting} aria-label={`Eliminar ${list.nameList}`}
-            className="grid size-11 place-items-center rounded-[10px] border border-borde bg-white hover:bg-crema">
+            className="grid size-11 place-items-center rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie hover:bg-crema dark:hover:bg-elevado">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9461A" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
           </button>
@@ -180,10 +180,10 @@ function ListCard({ list, index, removing, deleting, onDelete }: {
 
 function EmptyState({ searching, onCreate }: { searching: boolean; onCreate: () => void }) {
   return (
-    <div className="appear flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-[#C9B79F] bg-white px-6 py-10 text-center">
+    <div className="appear flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-[#C9B79F] dark:border-noche-borde bg-white dark:bg-superficie px-6 py-10 text-center">
       <Changuito state="idle" className="h-auto w-32" />
       <p className="text-[17px] font-bold">{searching ? "No hay listas para mostrar" : "Todavía no tenés listas"}</p>
-      <p className="text-sm text-texto-suave">
+      <p className="text-sm text-texto-suave dark:text-noche-suave">
         {searching ? "Probá con otra búsqueda o creá una lista nueva." : "Creá tu primera lista y empezá a comparar precios."}
       </p>
       {!searching && (
@@ -251,22 +251,22 @@ function CreateListModal({ open, onClose, onCreated }: {
           <input id={`${ids}-nombre`} value={name} onChange={(e) => setName(e.target.value)} maxLength={100}
             placeholder="Ej.: Cena familiar" autoFocus aria-invalid={!!errors.name || undefined}
             aria-describedby={errors.name ? `${ids}-nombre-error` : undefined}
-            className="h-12 rounded-xl border border-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja" />
-          {errors.name && <span id={`${ids}-nombre-error`} className="text-xs font-medium text-naranja-texto">{errors.name}</span>}
+            className="h-12 rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
+          {errors.name && <span id={`${ids}-nombre-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.name}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-precio`} className="text-[13px] font-semibold">Precio de referencia</label>
           <input id={`${ids}-precio`} value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal"
             placeholder="$ 0" aria-invalid={!!errors.price || undefined}
             aria-describedby={errors.price ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
-            className="h-12 rounded-xl border border-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja" />
+            className="h-12 rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
           {errors.price
-            ? <span id={`${ids}-precio-error`} className="text-xs font-medium text-naranja-texto">{errors.price}</span>
-            : <span id={`${ids}-precio-ayuda`} className="text-xs text-texto-suave">Cuánto esperás gastar. Te sirve para comparar.</span>}
+            ? <span id={`${ids}-precio-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.price}</span>
+            : <span id={`${ids}-precio-ayuda`} className="text-xs text-texto-suave dark:text-noche-suave">Cuánto esperás gastar. Te sirve para comparar.</span>}
         </div>
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={onClose}
-            className="h-11.5 rounded-[10px] border border-borde bg-white px-4.5 text-sm font-semibold hover:bg-crema">
+            className="h-11.5 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4.5 text-sm font-semibold hover:bg-crema dark:hover:bg-elevado">
             Cancelar
           </button>
           <button type="submit" disabled={done || pending}
