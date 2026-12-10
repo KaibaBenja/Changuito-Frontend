@@ -3,9 +3,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SuggestionsView } from "@/components/sugerencias/SuggestionsView";
 import { PlusIcon } from "@/components/ui/Icons";
-import { getProducts } from "@/lib/catalogo";
+import { getProducts } from "@/lib/productos";
 import { getPrices } from "@/lib/precios";
-import { getRetails } from "@/lib/comercios";
+import { getRetails } from "@/lib/sucursales";
 
 export const metadata: Metadata = { title: "Mis sugerencias · Changuito" };
 

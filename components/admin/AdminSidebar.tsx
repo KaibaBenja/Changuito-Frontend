@@ -8,7 +8,11 @@ import { SUGGESTION_STATUS } from "@/lib/sugerencias";
 export function AdminSidebar() {
   const pathname = usePathname();
   const pending = useSuggestions()?.filter((s) => s.status === SUGGESTION_STATUS.pending).length ?? 0;
-  const links = [{ href: "/admin/reportes", label: "Reportes", badge: pending }];
+  const links = [
+    { href: "/admin/productos", label: "Productos", badge: 0 },
+    { href: "/admin/supermercados", label: "Supermercados", badge: 0 },
+    { href: "/admin/reportes", label: "Reportes", badge: pending },
+  ];
 
   return (
     <aside className="flex shrink-0 flex-wrap items-center gap-2 bg-texto px-4 py-3 text-crema md:w-60 md:flex-col md:items-stretch md:py-6">

@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ReportsTable } from "@/components/admin/ReportsTable";
-import { getProducts } from "@/lib/catalogo";
+import { getProducts } from "@/lib/productos";
 import { getPrices } from "@/lib/precios";
-import { getRetails } from "@/lib/comercios";
+import { getRetails } from "@/lib/sucursales";
 
 export const metadata: Metadata = { title: "Reportes · Administración · Changuito" };
 

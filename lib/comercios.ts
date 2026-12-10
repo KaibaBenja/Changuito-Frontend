@@ -102,15 +102,9 @@ function withScore(retail: Omit<Retail, "averageScore" | "reviewsCount">): Retai
   return { ...retail, averageScore, reviewsCount: reviews.length };
 }
 
-// TODO: apiFetch<Retail[]>("/retails")
-export async function getRetails(): Promise<Retail[]> {
+// Base de ejemplo: las pantallas usan getRetails() de lib/sucursales.ts
+export function getSampleRetails(): Retail[] {
   return RETAILS.map(withScore);
-}
-
-// TODO: apiFetch<Retail>(`/retails/${id}`) (devolver null si responde 404)
-export async function getRetailById(id: string): Promise<Retail | null> {
-  const retail = RETAILS.find((r) => r.id === id);
-  return retail ? withScore(retail) : null;
 }
 
 // TODO: apiFetch<Review[]>(`/retails/${retailId}/reviews`)
