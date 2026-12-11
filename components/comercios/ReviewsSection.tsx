@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useId, useState, type CSSProperties, type FormEvent } from "react";
 import { createReviewAction } from "@/app/comercios/actions";
 import { MessageIcon, StarIcon } from "@/components/ui/Icons";
@@ -94,6 +95,20 @@ function ReviewForm({ retailId, onPublished }: { retailId: string; onPublished: 
   const [commentary, setCommentary] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  if (!user) {
+    return (
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-borde bg-crema/40 p-4">
+        <div>
+          <p className="flex items-center gap-2 text-sm font-bold"><MessageIcon size={17} className="text-verde" /> ¿Querés dejar tu reseña?</p>
+          <p className="mt-0.5 text-xs text-texto-suave">Iniciá sesión para puntuar y comentar sobre este comercio.</p>
+        </div>
+        <Link href="/login" className="flex h-10 items-center rounded-[10px] bg-verde px-4 text-sm font-bold text-white hover:bg-verde-oscuro">
+          Iniciar sesión
+        </Link>
+      </div>
+    );
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();

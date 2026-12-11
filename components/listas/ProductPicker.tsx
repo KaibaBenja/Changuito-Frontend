@@ -1,6 +1,7 @@
 "use client";
 
-import { useDeferredValue, useId, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import {
   addProductToCustomCategoryAction,
   createCustomCategoryAction,
@@ -15,31 +16,110 @@ import { categoryIcon, type Category, type CustomCategory, type Product } from "
 import { formatPrice } from "@/lib/format";
 import type { ShoppingListItem } from "@/lib/listas";
 
-const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const PAGE_SIZE = 40;
 
-export function ProductPicker({ products, categories, initialCustomCategories = [], best, items, onAdd, onToast }: {
-  products: Product[];
+export function ProductPicker({
+  initialProducts,
+  totalProducts,
+  categories,
+  initialCustomCategories = [],
+  allowCustomCategories = true,
+  best,
+  items,
+  onAdd,
+  onToast,
+}: {
+  initialProducts: Product[];
+  totalProducts: number;
   categories: Category[];
   initialCustomCategories?: CustomCategory[];
+  allowCustomCategories?: boolean;
   best: Record<string, number>;
   items: ShoppingListItem[];
-  onAdd: (productId: string) => void;
+  onAdd: (product: Product) => void;
   onToast: (message: string) => void;
 }) {
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [unfilteredProducts, setUnfilteredProducts] = useState<Product[]>(initialProducts);
+  const [remoteProducts, setRemoteProducts] = useState<Product[]>([]);
+  const [remoteTotal, setRemoteTotal] = useState<number>(totalProducts);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+
   const [custom, setCustom] = useState<CustomCategory[]>(initialCustomCategories);
   const [customId, setCustomId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
-  const deferredSearch = useDeferredValue(search);
-  const q = normalize(deferredSearch.trim());
-  const activeCustom = custom.find((c) => c.id === customId) ?? null;
+  const isFiltered = search.trim() !== "" || categoryId !== null;
+  const activeCustom = allowCustomCategories ? (custom.find((c) => c.id === customId) ?? null) : null;
   const amounts = new Map(items.map((i) => [i.productId, i.amount]));
 
-  const visible = products.filter((p) =>
-    (!categoryId || p.categoryId === categoryId) &&
-    (!q || normalize(`${p.name} ${p.brand}`).includes(q)));
+  // Búsqueda paginada en servidor para soportar decenas de miles de productos (SEPA) sin tildar el navegador
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (!trimmed && !categoryId) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: "0" });
+        if (trimmed) params.set("q", trimmed);
+        if (categoryId) params.set("categoryId", categoryId);
+        const res = await fetch(`/api/catalogo/productos?${params.toString()}`, { signal: controller.signal });
+        if (!res.ok) return;
+        const data = (await res.json()) as { items: Product[]; total: number };
+        setRemoteProducts(data.items);
+        setRemoteTotal(data.total);
+      } catch {
+        // Ignoramos aborts al seguir escribiendo
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 220);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [search, categoryId]);
+
+  const products = isFiltered ? remoteProducts : unfilteredProducts;
+  const total = isFiltered ? remoteTotal : totalProducts;
+  const isLoading = isFiltered && loading;
+
+  async function loadMore() {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const params = new URLSearchParams({
+        limit: String(PAGE_SIZE),
+        offset: String(products.length),
+      });
+      if (search.trim()) params.set("q", search.trim());
+      if (categoryId) params.set("categoryId", categoryId);
+      const res = await fetch(`/api/catalogo/productos?${params.toString()}`);
+      if (!res.ok) return;
+      const data = (await res.json()) as { items: Product[]; total: number };
+      const appendUnique = (prev: Product[]) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const next = [...prev];
+        for (const item of data.items) {
+          if (!seen.has(item.id)) next.push(item);
+        }
+        return next;
+      };
+      if (isFiltered) {
+        setRemoteProducts(appendUnique);
+        setRemoteTotal(data.total);
+      } else {
+        setUnfilteredProducts(appendUnique);
+      }
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   async function toggleInCustom(productId: string) {
     if (!activeCustom) return;
@@ -82,6 +162,7 @@ export function ProductPicker({ products, categories, initialCustomCategories = 
     onToast(`Categoría «${category.name}» eliminada`);
   }
 
+  const remaining = Math.max(0, total - products.length);
   const chip = (active: boolean) =>
     `flex min-h-9 items-center gap-1 rounded-full border px-3 text-xs font-semibold transition-colors ${
       active ? "border-verde bg-verde text-white" : "border-borde bg-white text-texto-suave hover:border-verde hover:text-verde"}`;
@@ -97,90 +178,123 @@ export function ProductPicker({ products, categories, initialCustomCategories = 
           <label htmlFor="buscar-producto" className="sr-only">Buscar productos para agregar</label>
           <SearchIcon size={18} className="absolute left-3.5 top-[15px] text-texto-suave" />
           <input id="buscar-producto" type="search" value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar producto o marca…"
+            placeholder="Buscar producto o marca (ej.: yerba, leche, arroz)…"
             className="h-12 w-full rounded-xl border border-borde bg-white pl-10.5 pr-3.5 outline-verde focus:outline-2" />
         </div>
       </div>
 
       <div className="border-b border-borde px-4 py-3">
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-texto-suave">Categorías</p>
-        <div className="flex flex-wrap gap-1.5">
-          <button type="button" aria-pressed={!categoryId} onClick={() => setCategoryId(null)} className={chip(!categoryId)}>Todas</button>
-          {categories.map((c) => (
-            <button key={c.id} type="button" aria-pressed={categoryId === c.id} onClick={() => setCategoryId(c.id)} className={chip(categoryId === c.id)}>
-              <span aria-hidden="true">{categoryIcon(c.name)}</span> {c.name}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-3 flex items-center justify-between">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-texto-suave">Mis categorías</p>
-          <button type="button" onClick={() => setCreating(true)}
-            className="flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-verde hover:bg-crema">
-            <PlusIcon size={14} /> Nueva
-          </button>
-        </div>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
-          {custom.length === 0 ? (
-            <p className="text-xs text-texto-suave">Creá una para agrupar tus productos de siempre.</p>
-          ) : custom.map((c) => {
-            const active = customId === c.id;
-            return (
-              <span key={c.id} className={`flex min-h-9 items-center gap-1 rounded-full border pl-3 pr-1 text-xs font-semibold ${
-                active ? "border-naranja bg-naranja/10 text-naranja-texto" : "border-dashed border-borde bg-crema/50 text-texto-suave"}`}>
-                <button type="button" aria-pressed={active} onClick={() => setCustomId(active ? null : c.id)} className="flex items-center gap-1 py-1.5">
-                  <SparklesIcon size={13} /> {c.name} <span className="tabular-nums opacity-70">{Object.keys(c.productLinks).length}</span>
+        {categories.length > 1 && (
+          <>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-texto-suave">Categorías</p>
+            <div className="mb-3 flex flex-wrap gap-1.5">
+              <button type="button" aria-pressed={!categoryId} onClick={() => setCategoryId(null)} className={chip(!categoryId)}>Todas</button>
+              {categories.map((c) => (
+                <button key={c.id} type="button" aria-pressed={categoryId === c.id} onClick={() => setCategoryId(c.id)} className={chip(categoryId === c.id)}>
+                  <span aria-hidden="true">{categoryIcon(c.name)}</span> {c.name}
                 </button>
-                {active && (
-                  <button type="button" onClick={() => removeCustom(c)} aria-label={`Eliminar categoría ${c.name}`}
-                    className="grid size-7 place-items-center rounded-full hover:bg-naranja/15"><TrashIcon size={13} /></button>
-                )}
-              </span>
-            );
-          })}
+              ))}
+            </div>
+          </>
+        )}
+
+        <div className="flex items-center justify-between">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-texto-suave">Mis categorías</p>
+          {allowCustomCategories && (
+            <button type="button" onClick={() => setCreating(true)}
+              className="flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-verde hover:bg-crema">
+              <PlusIcon size={14} /> Nueva
+            </button>
+          )}
         </div>
-        {activeCustom && (
-          <p className="mt-2 text-xs text-texto-suave">Tocá la estrella de un producto para guardarlo en «{activeCustom.name}».</p>
+        {allowCustomCategories ? (
+          <>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {custom.length === 0 ? (
+                <p className="text-xs text-texto-suave">Creá una para agrupar tus productos de siempre.</p>
+              ) : custom.map((c) => {
+                const active = customId === c.id;
+                return (
+                  <span key={c.id} className={`flex min-h-9 items-center gap-1 rounded-full border pl-3 pr-1 text-xs font-semibold ${
+                    active ? "border-naranja bg-naranja/10 text-naranja-texto" : "border-dashed border-borde bg-crema/50 text-texto-suave"}`}>
+                    <button type="button" aria-pressed={active} onClick={() => setCustomId(active ? null : c.id)} className="flex items-center gap-1 py-1.5">
+                      <SparklesIcon size={13} /> {c.name} <span className="tabular-nums opacity-70">{Object.keys(c.productLinks).length}</span>
+                    </button>
+                    {active && (
+                      <button type="button" onClick={() => removeCustom(c)} aria-label={`Eliminar categoría ${c.name}`}
+                        className="grid size-7 place-items-center rounded-full hover:bg-naranja/15"><TrashIcon size={13} /></button>
+                    )}
+                  </span>
+                );
+              })}
+            </div>
+            {activeCustom && (
+              <p className="mt-2 text-xs text-texto-suave">Tocá la estrella de un producto para guardarlo en «{activeCustom.name}».</p>
+            )}
+          </>
+        ) : (
+          <p className="mt-1 text-xs text-texto-suave">
+            <Link href="/login" className="font-semibold text-verde hover:underline">Iniciá sesión</Link> para crear categorías personales.
+          </p>
         )}
       </div>
 
       <div className="max-h-[26rem] overflow-y-auto p-2">
-        {visible.length === 0 ? (
+        {isLoading ? (
+          <div className="flex flex-col gap-2 p-2" aria-busy="true">
+            {Array.from({ length: 5 }, (_, i) => (
+              <span key={i} className="h-12 animate-pulse rounded-xl bg-crema/70" />
+            ))}
+          </div>
+        ) : products.length === 0 ? (
           <div className="px-4 py-8 text-center">
             <p className="text-sm font-semibold">No encontramos productos</p>
             <p className="mt-0.5 text-xs text-texto-suave">Probá con otra palabra o cambiá de categoría.</p>
           </div>
         ) : (
-          <ul>
-            {visible.map((p) => {
-              const amount = amounts.get(p.id) ?? 0;
-              const starred = activeCustom ? Boolean(activeCustom.productLinks[p.id]) : false;
-              return (
-                <li key={p.id} className="flex items-center gap-3 rounded-xl p-2 hover:bg-crema/50">
-                  <ProductThumb product={p} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-semibold">{p.name}</p>
-                    <p className="truncate text-[11px] text-texto-suave">
-                      {p.brand} · {p.unitOfMeasurement}
-                      {best[p.id] !== undefined && <span className="text-verde"> · desde {formatPrice(best[p.id])}</span>}
-                    </p>
-                  </div>
-                  {activeCustom && (
-                    <button type="button" onClick={() => toggleInCustom(p.id)} aria-pressed={starred}
-                      aria-label={starred ? `Quitar ${p.name} de ${activeCustom.name}` : `Guardar ${p.name} en ${activeCustom.name}`}
-                      className="grid size-10 shrink-0 place-items-center rounded-full border border-borde bg-white hover:border-mostaza">
-                      <StarIcon size={16} filled={starred} />
+          <>
+            <ul>
+              {products.map((p) => {
+                const amount = amounts.get(p.id) ?? 0;
+                const starred = activeCustom ? Boolean(activeCustom.productLinks[p.id]) : false;
+                return (
+                  <li key={p.id} className="flex items-center gap-3 rounded-xl p-2 hover:bg-crema/50">
+                    <ProductThumb product={p} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-semibold">{p.name}</p>
+                      <p className="truncate text-[11px] text-texto-suave">
+                        {p.brand} · {p.unitOfMeasurement}
+                        {best[p.id] !== undefined && <span className="text-verde"> · desde {formatPrice(best[p.id])}</span>}
+                      </p>
+                    </div>
+                    {activeCustom && (
+                      <button type="button" onClick={() => toggleInCustom(p.id)} aria-pressed={starred}
+                        aria-label={starred ? `Quitar ${p.name} de ${activeCustom.name}` : `Guardar ${p.name} en ${activeCustom.name}`}
+                        className="grid size-10 shrink-0 place-items-center rounded-full border border-borde bg-white hover:border-mostaza">
+                        <StarIcon size={16} filled={starred} />
+                      </button>
+                    )}
+                    <button type="button" onClick={() => onAdd(p)} aria-label={amount ? `Sumar otro ${p.name} (hay ${amount})` : `Agregar ${p.name}`}
+                      className={`grid size-10 shrink-0 place-items-center rounded-full border transition-colors ${
+                        amount ? "border-verde/30 bg-verde/10 text-verde" : "border-borde bg-white text-texto-suave hover:border-verde hover:bg-verde hover:text-white"}`}>
+                      {amount ? <span className="flex items-center gap-0.5 text-[11px] font-bold"><CheckIcon size={12} />{amount}</span> : <PlusIcon size={16} />}
                     </button>
-                  )}
-                  <button type="button" onClick={() => onAdd(p.id)} aria-label={amount ? `Sumar otro ${p.name} (hay ${amount})` : `Agregar ${p.name}`}
-                    className={`grid size-10 shrink-0 place-items-center rounded-full border transition-colors ${
-                      amount ? "border-verde/30 bg-verde/10 text-verde" : "border-borde bg-white text-texto-suave hover:border-verde hover:bg-verde hover:text-white"}`}>
-                    {amount ? <span className="flex items-center gap-0.5 text-[11px] font-bold"><CheckIcon size={12} />{amount}</span> : <PlusIcon size={16} />}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+                  </li>
+                );
+              })}
+            </ul>
+            {remaining > 0 && (
+              <div className="mt-2 flex flex-col items-center gap-1.5 border-t border-borde/70 px-3 py-3 text-center">
+                <p className="text-xs text-texto-suave">
+                  Mostrando {products.length} de {total.toLocaleString("es-AR")} productos. Usá el buscador para encontrar más rápido.
+                </p>
+                <button type="button" onClick={loadMore} disabled={loadingMore}
+                  className="h-9 rounded-lg border border-borde bg-white px-3 text-xs font-semibold text-verde hover:bg-crema disabled:opacity-60">
+                  {loadingMore ? "Cargando…" : `Mostrar ${Math.min(PAGE_SIZE, remaining)} más`}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -193,17 +307,19 @@ export function ProductPicker({ products, categories, initialCustomCategories = 
         </div>
       )}
 
-      <NewCustomCategoryModal open={creating} existing={custom} onClose={() => setCreating(false)}
-        onCreate={async (name) => {
-          const result = await createCustomCategoryAction(name);
-          if (!result.ok) return result.error;
-          const category: CustomCategory = { id: result.data.id, name: result.data.name, productLinks: {} };
-          setCustom((prev) => [...prev, category]);
-          setCustomId(category.id);
-          setCreating(false);
-          onToast(`Categoría «${category.name}» creada`);
-          return null;
-        }} />
+      {allowCustomCategories && (
+        <NewCustomCategoryModal open={creating} existing={custom} onClose={() => setCreating(false)}
+          onCreate={async (name) => {
+            const result = await createCustomCategoryAction(name);
+            if (!result.ok) return result.error;
+            const category: CustomCategory = { id: result.data.id, name: result.data.name, productLinks: {} };
+            setCustom((prev) => [...prev, category]);
+            setCustomId(category.id);
+            setCreating(false);
+            onToast(`Categoría «${category.name}» creada`);
+            return null;
+          }} />
+      )}
     </section>
   );
 }

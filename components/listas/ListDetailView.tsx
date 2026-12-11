@@ -6,6 +6,7 @@ import {
   addListItemAction,
   clearListItemsAction,
   deleteListItemAction,
+  getListComparisonAction,
   updateListAction,
   updateListItemAction,
 } from "@/app/listas/actions";
@@ -17,36 +18,84 @@ import { Modal } from "@/components/ui/Modal";
 import { ProductThumb } from "@/components/ui/ProductThumb";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { Toast, useToast } from "@/components/ui/Toast";
-import { bestPrices, type Category, type CustomCategory, type Price, type Product } from "@/lib/catalogo";
-import type { Retail } from "@/lib/comercios";
-import { compareRetails } from "@/lib/comparacion";
+import { bestPrices, type Category, type CustomCategory, type Product } from "@/lib/catalogo";
+import { CORRIENTES_CENTER, type Retail } from "@/lib/comercios";
+import {
+  DEFAULT_RADIUS_KM,
+  filterComparisonsByRadius,
+  fromBackendComparison,
+  type BackendComparisonResult,
+} from "@/lib/comparacion";
 import { formatPrice, formatRelativeDate, parsePrice, plural } from "@/lib/format";
 import type { ShoppingListDetail } from "@/lib/listas";
 
-export function ListDetailView({ initialList, products, categories, prices, retails, initialCustomCategories = [] }: {
+export function ListDetailView({
+  initialList,
+  initialComparison,
+  listProducts,
+  initialProducts,
+  totalProducts,
+  categories,
+  retails,
+  initialCustomCategories = [],
+}: {
   initialList: ShoppingListDetail;
-  products: Product[];
+  initialComparison: BackendComparisonResult | null;
+  listProducts: Product[];
+  initialProducts: Product[];
+  totalProducts: number;
   categories: Category[];
-  prices: Price[];
   retails: Retail[];
   initialCustomCategories?: CustomCategory[];
 }) {
   const [list, setList] = useState(initialList);
+  const [comparison, setComparison] = useState<BackendComparisonResult | null>(initialComparison);
+  const [knownProducts, setKnownProducts] = useState<Product[]>(() => {
+    const seen = new Set<string>();
+    const merged: Product[] = [];
+    for (const p of [...listProducts, ...initialProducts]) {
+      if (!seen.has(p.id)) {
+        seen.add(p.id);
+        merged.push(p);
+      }
+    }
+    return merged;
+  });
   const [toast, showToast] = useToast();
   const [editing, setEditing] = useState<"name" | "price" | "clear" | null>(null);
   const [clearing, setClearing] = useState(false);
 
-  const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
-  const best = useMemo(() => bestPrices(prices), [prices]);
+  const productById = useMemo(() => new Map(knownProducts.map((p) => [p.id, p])), [knownProducts]);
+  const derived = useMemo(
+    () => fromBackendComparison(comparison, retails, knownProducts),
+    [comparison, retails, knownProducts],
+  );
+  const { comparisons: nearbyComparisons } = useMemo(
+    () => filterComparisonsByRadius(derived.comparisons, CORRIENTES_CENTER, DEFAULT_RADIUS_KM),
+    [derived.comparisons],
+  );
+  const nearbyRetailIds = useMemo(() => new Set(nearbyComparisons.map((c) => c.retail.id)), [nearbyComparisons]);
+  const best = useMemo(
+    () => bestPrices(derived.prices.filter((p) => nearbyRetailIds.has(p.retailId))),
+    [derived.prices, nearbyRetailIds],
+  );
 
-  // Estimación: el comercio más barato y cuánto se ahorra frente al más caro
+  // Estimación: el comercio más barato dentro del radio de 10 km y cuánto se ahorra frente al más caro
   const estimate = useMemo(() => {
-    const comparisons = compareRetails(list.items, retails, prices, products);
-    const comparable = comparisons.filter((c) => c.comparable);
-    const cheapest = comparable.find((c) => c.cheapest) ?? null;
+    const comparable = nearbyComparisons.filter((c) => c.comparable);
+    const cheapest = nearbyComparisons.find((c) => c.cheapest) ?? comparable[0] ?? null;
     const maxTotal = comparable.length ? Math.max(...comparable.map((c) => c.total)) : 0;
-    return { cheapest, savings: cheapest ? maxTotal - cheapest.total : 0, retailsCount: comparable.length };
-  }, [list.items, retails, prices, products]);
+    return { cheapest, savings: cheapest ? Math.max(0, maxTotal - cheapest.total) : 0, retailsCount: comparable.length };
+  }, [nearbyComparisons]);
+
+  async function refreshComparison(hasItems: boolean) {
+    if (!hasItems) {
+      setComparison(null);
+      return;
+    }
+    const res = await getListComparisonAction(list.id);
+    if (res.ok) setComparison(res.data);
+  }
 
   const totalUnits = list.items.reduce((sum, item) => sum + item.amount, 0);
 
@@ -57,7 +106,8 @@ export function ListDetailView({ initialList, products, categories, prices, reta
     });
   }
 
-  async function addProduct(productId: string) {
+  async function addProduct(product: Product) {
+    const productId = product.id;
     const existing = list.items.find((i) => i.productId === productId);
     const result = await addListItemAction(list.id, productId, 1);
     if (!result.ok) {
@@ -65,6 +115,7 @@ export function ListDetailView({ initialList, products, categories, prices, reta
       return;
     }
 
+    setKnownProducts((prev) => (prev.some((p) => p.id === product.id) ? prev : [...prev, product]));
     const saved = result.data;
     setList((prev) => {
       const hasItem = prev.items.some((i) => i.id === saved.id || i.productId === productId);
@@ -73,7 +124,8 @@ export function ListDetailView({ initialList, products, categories, prices, reta
         : [...prev.items, saved];
       return { ...prev, items, itemsCount: items.length, lastModifiedAt: new Date().toISOString() };
     });
-    showToast(`${productById.get(productId)?.name ?? "Producto"} ${existing ? "+1" : "agregado a la lista"}`);
+    showToast(`${product.name} ${existing ? "+1" : "agregado a la lista"}`);
+    void refreshComparison(true);
   }
 
   async function changeAmount(productId: string, amount: number) {
@@ -99,6 +151,7 @@ export function ListDetailView({ initialList, products, categories, prices, reta
       items: prev.items.map((i) => (i.id === saved.id ? saved : i)),
       lastModifiedAt: new Date().toISOString(),
     }));
+    void refreshComparison(true);
   }
 
   async function removeProduct(productId: string) {
@@ -116,6 +169,7 @@ export function ListDetailView({ initialList, products, categories, prices, reta
     }
 
     showToast(`${productById.get(productId)?.name ?? "Producto"} salió de la lista`);
+    void refreshComparison(previousItems.length > 1);
   }
 
   async function clearList() {
@@ -131,6 +185,7 @@ export function ListDetailView({ initialList, products, categories, prices, reta
     }
 
     touch({ items: [] });
+    setComparison(null);
     setEditing(null);
     showToast("Lista vaciada");
   }
@@ -294,7 +349,16 @@ export function ListDetailView({ initialList, products, categories, prices, reta
         </div>
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-6">
-          <ProductPicker products={products} categories={categories} initialCustomCategories={initialCustomCategories} best={best} items={list.items} onAdd={addProduct} onToast={showToast} />
+          <ProductPicker
+            initialProducts={initialProducts}
+            totalProducts={totalProducts}
+            categories={categories}
+            initialCustomCategories={initialCustomCategories}
+            best={best}
+            items={list.items}
+            onAdd={addProduct}
+            onToast={showToast}
+          />
           <p className="rounded-2xl border border-mostaza/50 bg-mostaza/15 p-4 text-xs leading-relaxed text-texto-suave">
             <strong className="block text-sm text-verde">Tip de Changuito</strong>
             El &quot;mejor precio&quot; es el más bajo publicado entre todos los comercios. En la comparación ves el total en cada uno.

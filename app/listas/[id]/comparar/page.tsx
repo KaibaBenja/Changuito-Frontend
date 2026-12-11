@@ -2,8 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CompareView } from "@/components/comparar/CompareView";
-import { getPrices, getProducts } from "@/lib/catalogo.server";
+import { getProductsByIds } from "@/lib/catalogo.server";
 import { getRetails } from "@/lib/comercios.server";
+import { getListComparison } from "@/lib/comparacion.server";
 import { getListById } from "@/lib/listas";
 
 export const metadata: Metadata = { title: "Comparar precios · Changuito" };
@@ -20,9 +21,14 @@ export default function CompararPage({ params }: PageProps<"/listas/[id]/compara
 
 async function Compare({ params }: { params: PageProps<"/listas/[id]/comparar">["params"] }) {
   const { id } = await params;
-  const [list, products, prices, retails] = await Promise.all([getListById(id), getProducts(), getPrices(), getRetails()]);
+  const [list, comparison, retails] = await Promise.all([
+    getListById(id),
+    getListComparison(id),
+    getRetails(),
+  ]);
   if (!list) notFound();
-  return <CompareView list={list} products={products} prices={prices} retails={retails} />;
+  const products = await getProductsByIds(list.items.map((item) => item.productId));
+  return <CompareView list={list} comparison={comparison} products={products} retails={retails} />;
 }
 
 function CompareSkeleton() {

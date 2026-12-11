@@ -1,3 +1,5 @@
+"use client";
+
 import { useId, useState } from 'react'
 
 export type ChanguitoState = 'idle' | 'private' | 'happy'

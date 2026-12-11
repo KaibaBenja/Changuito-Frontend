@@ -7,11 +7,18 @@ import { useFormStatus } from "react-dom";
 import { logoutAction } from "@/app/actions/logout";
 import { useUser } from "@/components/providers/UserProvider";
 
-const links = [
+const privateLinks = [
+  { href: "/", label: "Inicio" },
+  { href: "/comparar", label: "Comparar" },
   { href: "/listas", label: "Mis listas" },
-  { href: "/listas/nueva", label: "Crear lista" },
   { href: "/mapa", label: "Mapa" },
   { href: "/mi-cuenta", label: "Mi cuenta" },
+];
+
+const publicLinks = [
+  { href: "/", label: "Inicio" },
+  { href: "/comparar", label: "Comparar" },
+  { href: "/mapa", label: "Mapa" },
 ];
 
 export default function Navbar() {
@@ -23,42 +30,65 @@ export default function Navbar() {
   return (
     <header className="bg-verde text-crema">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
-        <Link href="/listas" className="flex items-center gap-2">
+        <Link href="/" className="flex items-center gap-2">
           <CartIcon />
           <span className="font-titulo text-xl font-extrabold">Changuito</span>
         </Link>
 
-        <div className="flex flex-wrap items-center gap-1">
-          <nav aria-label="Principal" className="flex flex-wrap gap-1">
-            {links.map((link) => {
-              const active = pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex h-11 items-center rounded-lg px-3 text-sm transition-colors ${
-                    active
-                      ? "bg-crema font-bold text-verde"
-                      : "font-medium text-crema hover:bg-white/10"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
+        <Suspense fallback={<div className="h-11" />}>
+          <NavActions pathname={pathname} />
+        </Suspense>
+      </div>
+    </header>
+  );
+}
 
-          <Suspense fallback={null}>
-            <UserBadge />
-          </Suspense>
+function NavActions({ pathname }: { pathname: string }) {
+  const user = useUser();
+  const links = user ? privateLinks : publicLinks;
 
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      <nav aria-label="Principal" className="flex flex-wrap gap-1">
+        {links.map((link) => {
+          const active = pathname === link.href;
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              className={`flex h-11 items-center rounded-lg px-3 text-sm transition-colors ${
+                active
+                  ? "bg-crema font-bold text-verde"
+                  : "font-medium text-crema hover:bg-white/10"
+              }`}
+            >
+              {link.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {user ? (
+        <>
+          <UserBadge />
           <form action={logoutAction}>
             <LogoutButton />
           </form>
+        </>
+      ) : (
+        <div className="ml-1 flex items-center gap-2">
+          <Link href="/login"
+            className="flex h-11 items-center rounded-lg border border-crema/40 px-3 text-sm font-medium text-crema transition-colors hover:bg-white/10">
+            Iniciar sesión
+          </Link>
+          <Link href="/register"
+            className="flex h-11 items-center rounded-lg bg-mostaza px-3.5 text-sm font-bold text-verde-oscuro transition-colors hover:bg-crema">
+            Registrarse
+          </Link>
         </div>
-      </div>
-    </header>
+      )}
+    </div>
   );
 }
 

@@ -21,23 +21,35 @@ const RetailMap = dynamic(() => import("@/components/mapa/RetailMap"), {
 export function MapView({ retails }: { retails: Retail[] }) {
   const geo = useGeolocation();
   const now = useNow();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [onlyOpen, setOnlyOpen] = useState(false);
+  const [chain, setChain] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const q = useDeferredValue(search).trim().toLowerCase();
 
+  const keyOf = (r: Retail) => r.markerKey ?? r.id;
+
+  const chains = useMemo(() => {
+    const unique = new Set<string>();
+    for (const r of retails) {
+      if (r.chain?.trim()) unique.add(r.chain.trim());
+    }
+    return Array.from(unique).sort((a, b) => a.localeCompare(b, "es"));
+  }, [retails]);
+
   const origin = geo.coords ?? CORRIENTES_CENTER;
   const distances = useMemo(
-    () => Object.fromEntries(retails.map((r) => [r.id, distanceKm(origin, retailCoords(r))])),
+    () => Object.fromEntries(retails.map((r) => [keyOf(r), distanceKm(origin, retailCoords(r))])),
     [retails, origin],
   );
 
   const visible = retails
+    .filter((r) => !chain || r.chain === chain)
     .filter((r) => !onlyOpen || (now && retailStatus(r, now).open))
-    .filter((r) => !q || `${r.name} ${r.zone} ${retailAddress(r)}`.toLowerCase().includes(q))
-    .sort((a, b) => distances[a.id] - distances[b.id]);
+    .filter((r) => !q || `${r.name} ${r.chain ?? ""} ${r.zone} ${retailAddress(r)}`.toLowerCase().includes(q))
+    .sort((a, b) => distances[keyOf(a)] - distances[keyOf(b)]);
 
-  const selected = retails.find((r) => r.id === selectedId) ?? null;
+  const selected = visible.find((r) => keyOf(r) === selectedKey) ?? retails.find((r) => keyOf(r) === selectedKey) ?? null;
   const granted = geo.status === "granted";
 
   return (
@@ -74,27 +86,48 @@ export function MapView({ retails }: { retails: Retail[] }) {
         </div>
         {geo.message && <p role="status" className="mt-2 rounded-lg bg-mostaza/15 px-3 py-2 text-xs">{geo.message}</p>}
 
+        {chains.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por cadena">
+            <button type="button" aria-pressed={!chain} onClick={() => setChain(null)}
+              className={`h-8 rounded-full border px-2.5 text-xs font-semibold transition-colors ${
+                !chain ? "border-verde bg-verde text-white" : "border-borde bg-white text-texto-suave hover:border-verde hover:text-verde"}`}>
+              Todas las cadenas
+            </button>
+            {chains.map((c) => (
+              <button key={c} type="button" aria-pressed={chain === c} onClick={() => setChain(chain === c ? null : c)}
+                className={`h-8 rounded-full border px-2.5 text-xs font-semibold transition-colors ${
+                  chain === c ? "border-verde bg-verde text-white" : "border-borde bg-white text-texto-suave hover:border-verde hover:text-verde"}`}>
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
+
         <ul className="mt-3 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
           {visible.length === 0 ? (
             <li className="rounded-xl border border-dashed border-borde px-3 py-8 text-center text-sm text-texto-suave">
               No hay comercios que coincidan con el filtro.
             </li>
           ) : visible.map((r, i) => {
+            const rKey = keyOf(r);
             const status = now ? retailStatus(r, now) : null;
-            const active = r.id === selectedId;
+            const active = rKey === selectedKey;
             return (
-              <li key={r.id} className="list-card" style={{ "--i": i } as CSSProperties}>
-                <button type="button" aria-pressed={active} onClick={() => setSelectedId(r.id)}
+              <li key={rKey} className="list-card" style={{ "--i": i } as CSSProperties}>
+                <button type="button" aria-pressed={active} onClick={() => setSelectedKey(rKey)}
                   className={`w-full rounded-xl border p-3 text-left transition-colors ${
                     active ? "border-verde/50 bg-verde/5" : "border-borde bg-white hover:border-verde/40"}`}>
                   <div className="flex items-start justify-between gap-2">
-                    <p className="truncate text-sm font-bold">{r.name}</p>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold">{r.name}</p>
+                      {r.chain && <span className="mt-0.5 inline-block rounded bg-crema px-1.5 py-0.5 text-[10px] font-semibold text-texto-suave">{r.chain}</span>}
+                    </div>
                     <span className="shrink-0 rounded-full bg-mostaza/40 px-2 py-0.5 text-[11px] font-bold tabular-nums text-verde-oscuro">
-                      {formatDistance(distances[r.id])}
+                      {formatDistance(distances[rKey])}
                     </span>
                   </div>
                   <p className="mt-1 flex items-center gap-1 truncate text-xs text-texto-suave">
-                    <MapPinIcon size={13} className="shrink-0" /> {retailAddress(r)} · {r.zone}
+                    <MapPinIcon size={13} className="shrink-0" /> {retailAddress(r)}{r.zone ? ` · ${r.zone}` : ""}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px]">
                     {status && (
@@ -116,20 +149,23 @@ export function MapView({ retails }: { retails: Retail[] }) {
 
       <section aria-label="Mapa"
         className="appear relative order-1 h-80 overflow-hidden rounded-2xl border border-borde bg-white sm:h-96 lg:order-2 lg:h-[calc(100dvh-14rem)] lg:min-h-[520px] [animation-delay:60ms]">
-        <RetailMap retails={retails} distances={distances} selectedId={selectedId} onSelect={setSelectedId} user={geo.coords} />
+        <RetailMap retails={visible} distances={distances} selectedId={selectedKey} onSelect={setSelectedKey} user={geo.coords} />
 
         {selected && (
           <div className="appear absolute inset-x-3 bottom-3 z-[500] rounded-2xl border border-borde bg-white p-4 shadow-xl sm:inset-x-auto sm:left-4 sm:w-80">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate font-titulo text-[15px] font-extrabold">{selected.name}</p>
-                <p className="flex items-center gap-1 truncate text-xs text-texto-suave"><MapPinIcon size={13} /> {retailAddress(selected)} · {selected.zone}</p>
+                <p className="flex items-center gap-1 truncate text-xs text-texto-suave">
+                  <MapPinIcon size={13} /> {retailAddress(selected)}{selected.zone ? ` · ${selected.zone}` : ""}
+                </p>
               </div>
-              <button type="button" aria-label="Cerrar tarjeta" onClick={() => setSelectedId(null)}
+              <button type="button" aria-label="Cerrar tarjeta" onClick={() => setSelectedKey(null)}
                 className="grid size-9 place-items-center rounded-full text-texto-suave hover:bg-crema"><CloseIcon size={16} /></button>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-              <span className="rounded-full bg-mostaza/40 px-2 py-0.5 font-bold tabular-nums">{formatDistance(distances[selected.id])}</span>
+              <span className="rounded-full bg-mostaza/40 px-2 py-0.5 font-bold tabular-nums">{formatDistance(distances[keyOf(selected)])}</span>
+              {selected.chain && <span className="rounded-full bg-crema px-2 py-0.5 font-semibold text-texto-suave">{selected.chain}</span>}
               {now && (
                 <span className={`font-semibold ${retailStatus(selected, now).open ? "text-verde" : "text-naranja-texto"}`}>
                   {retailStatus(selected, now).label}

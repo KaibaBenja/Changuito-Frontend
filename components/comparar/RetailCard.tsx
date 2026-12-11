@@ -8,7 +8,7 @@ import { ProductThumb } from "@/components/ui/ProductThumb";
 import type { Price, Product } from "@/lib/catalogo";
 import { directionsUrl, retailAddress } from "@/lib/comercios";
 import { linesForRetail, type RetailComparison } from "@/lib/comparacion";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatDateTime, formatDistance, formatPrice } from "@/lib/format";
 import type { ShoppingListItem } from "@/lib/listas";
 
 export function RetailCard({ comparison: c, rank, items, prices, products, expanded, onToggle, onReport }: {
@@ -48,6 +48,11 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="truncate font-titulo text-[17px] font-extrabold">{retail.name}</h3>
               {c.cheapest && <span className="rounded-md bg-verde px-2 py-0.5 text-[11px] font-bold text-white">Más económico</span>}
+              {c.distanceKm != null && (
+                <span className="rounded-full bg-mostaza/40 px-2 py-0.5 text-[11px] font-bold tabular-nums text-verde-oscuro">
+                  {formatDistance(c.distanceKm)}
+                </span>
+              )}
             </div>
             <p className="mt-0.5 flex items-center gap-1 text-[13px] text-texto-suave">
               <MapPinIcon size={14} /> {retailAddress(retail)} · {retail.zone}
@@ -118,7 +123,7 @@ export function RetailCard({ comparison: c, rank, items, prices, products, expan
                     <td className="px-3 py-2 text-right font-bold tabular-nums">{line.subtotal !== null ? formatPrice(line.subtotal) : "—"}</td>
                     <td className="px-3 py-2 text-xs text-texto-suave">{line.price?.source ?? "—"}</td>
                     <td className="px-3 py-2 text-right">
-                      {line.price && (
+                      {line.price && line.price.id && (
                         <button type="button" onClick={() => onReport({ product: line.product, retail, price: line.price! })}
                           className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-texto-suave hover:bg-naranja/10 hover:text-naranja-texto">
                           <FlagIcon size={14} /> Reportar

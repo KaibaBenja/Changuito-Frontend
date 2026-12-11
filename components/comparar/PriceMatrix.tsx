@@ -18,6 +18,7 @@ export function PriceMatrix({ items, retails, prices, products, onReport }: {
   onReport: (target: ReportTarget) => void;
 }) {
   const index = priceIndex(prices);
+  const canReport = prices.some((p) => Boolean(p.id));
   const productById = new Map(products.map((p) => [p.id, p]));
   const rows = items.flatMap((item) => {
     const product = productById.get(item.productId);
@@ -32,7 +33,7 @@ export function PriceMatrix({ items, retails, prices, products, onReport }: {
       <div className="flex flex-wrap items-center gap-3 text-xs text-texto-suave">
         <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-verde/15 ring-1 ring-verde/40" /> Precio más bajo de la fila</span>
         <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-crema" /> Sin precio publicado</span>
-        <span className="ml-auto flex items-center gap-1"><InfoIcon size={14} /> Tocá un precio para reportarlo</span>
+        {canReport && <span className="ml-auto flex items-center gap-1"><InfoIcon size={14} /> Tocá un precio para reportarlo</span>}
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-borde bg-white">
@@ -69,12 +70,18 @@ export function PriceMatrix({ items, retails, prices, products, onReport }: {
                     return (
                       <td key={retails[i].id} className={`border-b border-borde/70 px-2 py-2 text-center ${cheapest ? "bg-verde/10" : "group-hover:bg-[#FBF7F2]"}`}>
                         {price ? (
-                          <button type="button" onClick={() => onReport({ product, retail: retails[i], price })}
-                            aria-label={`${formatPrice(price.value)} en ${retails[i].name}${cheapest ? ", el más barato" : ""}. Reportar precio`}
-                            className={`inline-flex h-9 items-center gap-1 rounded-lg px-2 tabular-nums hover:bg-white hover:shadow-sm ${cheapest ? "font-bold text-verde" : "font-medium"}`}>
-                            {formatPrice(price.value)}
-                            <FlagIcon size={12} className="opacity-0 transition-opacity group-hover:opacity-50" />
-                          </button>
+                          price.id ? (
+                            <button type="button" onClick={() => onReport({ product, retail: retails[i], price })}
+                              aria-label={`${formatPrice(price.value)} en ${retails[i].name}${cheapest ? ", el más barato" : ""}. Reportar precio`}
+                              className={`inline-flex h-9 items-center gap-1 rounded-lg px-2 tabular-nums hover:bg-white hover:shadow-sm ${cheapest ? "font-bold text-verde" : "font-medium"}`}>
+                              {formatPrice(price.value)}
+                              <FlagIcon size={12} className="opacity-0 transition-opacity group-hover:opacity-50" />
+                            </button>
+                          ) : (
+                            <span className={`inline-flex h-9 items-center px-2 tabular-nums ${cheapest ? "font-bold text-verde" : "font-medium"}`}>
+                              {formatPrice(price.value)}
+                            </span>
+                          )
                         ) : (
                           <span className="text-xs italic text-naranja-texto">Sin precio</span>
                         )}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api";
+import type { BackendComparisonResult } from "@/lib/comparacion";
 import {
   mapShoppingListItem,
   mapShoppingListSummary,
@@ -181,6 +182,20 @@ export async function removeProductFromCustomCategoryAction(linkId: string): Pro
     await apiFetch(`/api/productcustomcategories/${linkId}`, { method: "DELETE" });
     return { ok: true, data: undefined };
   } catch (error) {
+    return toActionError(error);
+  }
+}
+
+export async function getListComparisonAction(
+  shoppingListId: string,
+): Promise<ActionResult<BackendComparisonResult | null>> {
+  try {
+    const data = await apiFetch<BackendComparisonResult>(`/api/shoppinglists/${shoppingListId}/comparison`);
+    return { ok: true, data };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 400) {
+      return { ok: true, data: null };
+    }
     return toActionError(error);
   }
 }

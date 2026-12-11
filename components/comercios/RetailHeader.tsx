@@ -15,7 +15,12 @@ export function RetailHeader({ retail }: { retail: Retail }) {
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-mostaza">{retail.zone}</span>
+            {retail.chain && (
+              <span className="rounded-full bg-mostaza px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-verde-oscuro">{retail.chain}</span>
+            )}
+            {retail.zone && (
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-mostaza">{retail.zone}</span>
+            )}
             {status && (
               <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status.open ? "bg-white text-verde" : "bg-naranja text-texto"}`}>
                 {status.label}
