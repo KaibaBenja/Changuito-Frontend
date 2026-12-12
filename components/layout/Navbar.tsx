@@ -24,8 +24,9 @@ const publicLinks = [
 export default function Navbar() {
   const pathname = usePathname();
 
-  // En login y registro no mostramos la navegación (igual que en el prototipo)
-  if (pathname === "/login" || pathname === "/register") return null;
+  // En login y registro no mostramos la navegación (igual que en el prototipo).
+  // El panel de administración tiene su propia barra lateral.
+  if (pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin")) return null;
 
   return (
     <header className="bg-verde text-crema">
@@ -45,13 +46,15 @@ export default function Navbar() {
 
 function NavActions({ pathname }: { pathname: string }) {
   const user = useUser();
-  const links = user ? privateLinks : publicLinks;
+  const baseLinks = user ? privateLinks : publicLinks;
+  // Solo los administradores ven el acceso al panel (el backend valida el rol igual)
+  const links = user?.role === "Admin" ? [...baseLinks, { href: "/admin", label: "Panel admin" }] : baseLinks;
 
   return (
     <div className="flex flex-wrap items-center gap-1">
       <nav aria-label="Principal" className="flex flex-wrap gap-1">
         {links.map((link) => {
-          const active = pathname === link.href;
+          const active = link.href === "/admin" ? pathname.startsWith("/admin") : pathname === link.href;
           return (
             <Link
               key={link.href}

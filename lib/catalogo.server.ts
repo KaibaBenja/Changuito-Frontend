@@ -232,3 +232,8 @@ export async function getCustomCategories(): Promise<CustomCategory[]> {
     return [];
   }
 }
+
+/** Descarta el caché de productos (se llama después de crear, editar o borrar productos desde el panel admin). */
+export function invalidateProductsCache() {
+  productsCache = null;
+}

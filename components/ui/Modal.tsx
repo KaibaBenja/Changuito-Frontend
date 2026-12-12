@@ -13,12 +13,15 @@ export function Modal({
   onClose,
   labelledBy,
   role = "dialog",
+  size = "md",
   children,
 }: {
   open: boolean;
   onClose: () => void;
   labelledBy: string;
   role?: "dialog" | "alertdialog";
+  /** "lg" para formularios con muchos campos (panel de administración). */
+  size?: "md" | "lg";
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -53,7 +56,7 @@ export function Modal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose(); // clic en el fondo
       }}
-      className="modal m-auto w-[calc(100%-2rem)] max-w-md rounded-[18px] bg-white p-0 text-texto shadow-2xl"
+      className={`modal m-auto w-[calc(100%-2rem)] ${size === "lg" ? "max-w-xl" : "max-w-md"} rounded-[18px] bg-white p-0 text-texto shadow-2xl`}
     >
       <div className="flex flex-col gap-4 p-7">{children}</div>
     </dialog>
