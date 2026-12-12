@@ -35,3 +35,25 @@ export const initialLoginState: LoginState = {
   errors: {},
   values: { email: "", remember: true },
 };
+
+// ── Mi cuenta ────────────────────────────────────────────────────────────────
+
+export type ProfileField = "name" | "lastName" | "email";
+
+export type ProfileState = {
+  ok: boolean;
+  message?: string;
+  errors: Partial<Record<ProfileField, string>>;
+  /** Lo que hay en el formulario, para no perderlo si hay errores. */
+  values: { name: string; lastName: string; email: string };
+};
+
+export type PasswordField = "currentPassword" | "newPassword" | "confirmPassword";
+
+export type PasswordState = {
+  ok: boolean;
+  message?: string;
+  errors: Partial<Record<PasswordField, string>>;
+};
+
+export const initialPasswordState: PasswordState = { ok: false, errors: {} };
