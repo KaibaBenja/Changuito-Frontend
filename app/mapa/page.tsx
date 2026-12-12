@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { MapView } from "@/components/mapa/MapView";
-import { getRetails } from "@/lib/comercios.server";
+import { getRetailsForMap } from "@/lib/comercios.server";
 
 export const metadata: Metadata = { title: "Mapa de comercios · Changuito" };
 
@@ -13,7 +13,7 @@ export default function MapaPage() {
         <h1 className="font-titulo text-[32px] font-extrabold leading-tight">Mapa de supermercados</h1>
         <p className="max-w-xl text-texto-suave dark:text-noche-suave">Encontrá el comercio más cercano y revisá los horarios antes de salir.</p>
       </div>
-      <Suspense fallback={<span aria-busy="true" aria-label="Cargando el mapa" className="h-[70vh] animate-pulse rounded-2xl bg-white/70 dark:bg-white/10" />}>
+      <Suspense fallback={<span aria-busy="true" aria-label="Cargando el mapa" className="h-[70vh] animate-pulse rounded-2xl bg-white/70 dark:bg-superficie/70" />}>
         <Map />
       </Suspense>
     </main>
@@ -21,6 +21,6 @@ export default function MapaPage() {
 }
 
 async function Map() {
-  const retails = await getRetails();
+  const retails = await getRetailsForMap();
   return <MapView retails={retails} />;
 }

@@ -1,23 +1,70 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ProductsAdmin } from "@/components/admin/ProductsAdmin";
-import { getCategories } from "@/lib/catalogo.server";
-import { getPrices } from "@/lib/catalogo.server";
-import { getProducts } from "@/lib/catalogo.server";
+import { deleteProductAction } from "../actions";
+import { AdminHeader } from "@/components/admin/AdminHeader";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { ProductFormDialog } from "@/components/admin/forms";
+import { Pagination } from "@/components/admin/Pagination";
+import { SectionSkeleton } from "@/components/admin/Skeletons";
+import { Toolbar } from "@/components/admin/Toolbar";
+import { cellClass, DataTable, EmptyRows, Panel, rowClass } from "@/components/admin/ui";
+import { ADMIN_PAGE_SIZE, readListParams, type RawSearchParams } from "@/lib/admin";
+import { getAdminProductsPage, requireAdmin } from "@/lib/admin.server";
 
-export const metadata: Metadata = { title: "Productos · Administración · Changuito" };
+export const metadata: Metadata = { title: "Productos · Panel admin · Changuito" };
 
-export default function AdminProductosPage() {
+export default function AdminProductsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
-    <Suspense fallback={<span aria-busy="true" aria-label="Cargando los productos" className="h-96 animate-pulse rounded-2xl bg-white/70 dark:bg-white/10" />}>
-      <Products />
+    <Suspense fallback={<SectionSkeleton title="Gestión de productos" />}>
+      <Products searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Products() {
-  const [products, categories, prices] = await Promise.all([getProducts(), getCategories(), getPrices()]);
-  const retailCounts: Record<string, number> = {};
-  for (const price of prices) retailCounts[price.productId] = (retailCounts[price.productId] ?? 0) + 1;
-  return <ProductsAdmin products={products} categories={categories} retailCounts={retailCounts} />;
+async function Products({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
+  await requireAdmin();
+  const params = readListParams(await searchParams);
+  const data = await getAdminProductsPage({ q: params.q, categoryId: params.f, page: params.page, size: ADMIN_PAGE_SIZE });
+  const categories = [...data.categories].sort((a, b) => a.name.localeCompare(b.name, "es"));
+
+  return (
+    <>
+      <AdminHeader title="Gestión de productos" action={<ProductFormDialog categories={categories} />} />
+      <Panel>
+        <Toolbar
+          placeholder="Buscar producto o marca…"
+          filterLabel="Categoría"
+          filters={categories.map((c) => ({ value: c.id, label: c.name }))}
+        />
+        <DataTable
+          caption="Productos del catálogo"
+          heads={["Producto", "Marca", "Categoría", "Unidad", "Precios", "Acciones"]}
+          empty={data.items.length === 0 ? <EmptyRows /> : undefined}
+        >
+          {data.items.map((p) => (
+            <tr key={p.id} className={rowClass}>
+              <th scope="row" className={`${cellClass} font-semibold`}>{p.name}</th>
+              <td className={cellClass}>{p.brand}</td>
+              <td className={cellClass}>{p.categoryName}</td>
+              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{p.unitOfMeasurement}</td>
+              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>
+                {p.retailsCount === null ? "—" : `${p.retailsCount} ${p.retailsCount === 1 ? "comercio" : "comercios"}`}
+              </td>
+              <td className={cellClass}>
+                <div className="flex flex-wrap gap-1.5">
+                  <ProductFormDialog product={p} categories={categories} />
+                  <ConfirmButton
+                    title="¿Eliminar este producto?"
+                    description={`«${p.name}» deja de verse en la app. Es un borrado lógico: no se pierde el historial de precios.`}
+                    action={deleteProductAction.bind(null, p.id)}
+                  />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </DataTable>
+        <Pagination page={data.page} totalPages={data.totalPages} total={data.total} basePath="/admin/productos" params={params} />
+      </Panel>
+    </>
+  );
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { ApiError, apiFetch, getToken, getUserId } from "./api";
+import { ApiError, apiFetch, getToken } from "./api";
 
 // Campos según ShoppingListResponseDto y ShoppingListItemResponseDto del backend
 export type ShoppingListSummary = {
@@ -80,9 +80,7 @@ export async function getMyLists(): Promise<ShoppingListSummary[]> {
   if (!(await getToken())) redirect("/login");
 
   try {
-    // Al Admin la API le manda las de todos: acá se muestran solo las propias
-    const userId = await getUserId();
-    const lists = (await apiFetch<ShoppingListDto[]>("/api/shoppinglists")).filter((l) => l.userId === userId);
+    const lists = await apiFetch<ShoppingListDto[]>("/api/shoppinglists");
     const counts = await Promise.all(
       lists.map(async (list) => {
         if (list.items && list.items.length > 0) return list.items.length;

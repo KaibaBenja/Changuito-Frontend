@@ -15,7 +15,12 @@ export function RetailHeader({ retail }: { retail: Retail }) {
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-mostaza">{retail.zone}</span>
+            {retail.chain && (
+              <span className="rounded-full bg-mostaza px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-verde-oscuro">{retail.chain}</span>
+            )}
+            {retail.zone && (
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-mostaza">{retail.zone}</span>
+            )}
             {status && (
               <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status.open ? "bg-white dark:bg-superficie text-verde dark:text-menta" : "bg-naranja text-texto dark:text-noche-texto"}`}>
                 {status.label}
@@ -41,7 +46,7 @@ export function RetailHeader({ retail }: { retail: Retail }) {
 
         <div className="flex flex-wrap gap-2">
           <a href={directionsUrl(retail)} target="_blank" rel="noreferrer"
-            className="btn-pop flex h-11 items-center gap-1.5 rounded-xl bg-mostaza px-4 text-sm font-bold text-verde-oscuro hover:bg-white dark:hover:bg-superficie">
+            className="btn-pop flex h-11 items-center gap-1.5 rounded-xl bg-mostaza px-4 text-sm font-bold text-verde-oscuro hover:bg-white dark:hover:bg-elevado">
             <NavigationIcon size={16} /> Cómo llegar
           </a>
           {retail.url && (

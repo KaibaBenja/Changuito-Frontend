@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
 import { UserProvider } from "@/components/providers/UserProvider";
 import { getOptionalUser } from "@/lib/user";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -29,7 +30,9 @@ export default function RootLayout({
             <Navbar />
           </Suspense>
           <div className="flex flex-1 flex-col">{children}</div>
-          <Footer />
+          <Suspense fallback={null}>
+            <HideOnAdmin><Footer /></HideOnAdmin>
+          </Suspense>
         </UserProvider>
       </body>
     </html>

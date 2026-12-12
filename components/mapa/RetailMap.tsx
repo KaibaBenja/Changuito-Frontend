@@ -71,15 +71,16 @@ export default function RetailMap({ retails, distances, selectedId, onSelect, us
     markers.clear();
     for (const retail of retails) {
       if (!hasValidCoords(retail)) continue;
+      const key = retail.markerKey ?? retail.id;
       const { lat, lng } = retailCoords(retail);
       const marker = L.marker([lat, lng], { icon: storeIcon(false), title: retail.name, keyboard: true })
         .bindPopup(
           `<strong>${escapeHtml(retail.name)}</strong><br>${escapeHtml(retailAddress(retail))}<br>` +
-          `<span style="color:#085A2E">${formatDistance(distances[retail.id] ?? 0)} ${user ? "de tu ubicación" : "del centro"}</span>`,
+          `<span style="color:#085A2E">${formatDistance(distances[key] ?? 0)} ${user ? "de tu ubicación" : "del centro"}</span>`,
         )
-        .on("click", () => onSelectRef.current(retail.id))
+        .on("click", () => onSelectRef.current(key))
         .addTo(map);
-      markers.set(retail.id, marker);
+      markers.set(key, marker);
     }
   }, [retails, distances, user]);
 
@@ -89,7 +90,7 @@ export default function RetailMap({ retails, distances, selectedId, onSelect, us
       marker.setIcon(storeIcon(id === selectedId));
       marker.setZIndexOffset(id === selectedId ? 400 : 0);
     });
-    const retail = retails.find((r) => r.id === selectedId);
+    const retail = retails.find((r) => (r.markerKey ?? r.id) === selectedId);
     if (retail && hasValidCoords(retail) && mapRef.current) {
       const { lat, lng } = retailCoords(retail);
       mapRef.current.flyTo([lat, lng], 15, { duration: 0.8 });
@@ -110,7 +111,7 @@ export default function RetailMap({ retails, distances, selectedId, onSelect, us
   return (
     <div className="relative size-full">
       <div ref={containerRef} className="size-full" role="application" aria-label="Mapa de supermercados de Corrientes" />
-      <div className="pointer-events-none absolute left-3 top-3 z-[400] flex items-center gap-2 rounded-full border border-borde dark:border-noche-borde bg-white/95 dark:bg-superficie px-3 py-1.5 text-[11px] text-texto-suave dark:text-noche-suave shadow-sm">
+      <div className="pointer-events-none absolute left-3 top-3 z-[400] flex items-center gap-2 rounded-full border border-borde dark:border-noche-borde bg-white/95 dark:bg-superficie/95 px-3 py-1.5 text-[11px] text-texto-suave dark:text-noche-suave shadow-sm">
         <span className="size-2.5 rounded-full bg-naranja" /> {user ? "Tu ubicación" : "Centro"}
         <span className="ml-1 size-2.5 rounded-[3px] bg-verde" /> Supermercados
       </div>

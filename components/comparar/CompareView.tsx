@@ -4,29 +4,46 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Changuito } from "@/components/auth/Changuito";
 import { PriceMatrix } from "@/components/comparar/PriceMatrix";
+import { RadiusFilterBar } from "@/components/comparar/RadiusFilterBar";
 import { ReportPriceModal, type ReportTarget } from "@/components/comparar/ReportPriceModal";
 import { RetailCard } from "@/components/comparar/RetailCard";
-import { ArrowLeftIcon, ArrowRightIcon, MapPinIcon, PlusIcon, TrendDownIcon } from "@/components/ui/Icons";
+import { AlertIcon, ArrowLeftIcon, ArrowRightIcon, MapPinIcon, PlusIcon, TrendDownIcon } from "@/components/ui/Icons";
 import { Toast, useToast } from "@/components/ui/Toast";
-import type { Price, Product } from "@/lib/catalogo";
-import type { Retail } from "@/lib/comercios";
-import { compareRetails } from "@/lib/comparacion";
+import { useGeolocation } from "@/hooks/useGeolocation";
+import type { Product } from "@/lib/catalogo";
+import { CORRIENTES_CENTER, type Retail } from "@/lib/comercios";
+import {
+  DEFAULT_RADIUS_KM,
+  filterComparisonsByRadius,
+  fromBackendComparison,
+  type BackendComparisonResult,
+} from "@/lib/comparacion";
 import { formatPrice, formatRelativeDate, plural } from "@/lib/format";
 import type { ShoppingListDetail } from "@/lib/listas";
 
 type Mode = "comercio" | "producto";
 
-export function CompareView({ list, products, prices, retails }: {
+export function CompareView({ list, comparison, products, retails }: {
   list: ShoppingListDetail;
+  comparison: BackendComparisonResult | null;
   products: Product[];
-  prices: Price[];
   retails: Retail[];
 }) {
+  const geo = useGeolocation();
   const [mode, setMode] = useState<Mode>("comercio");
+  const [radiusKm, setRadiusKm] = useState<number | null>(DEFAULT_RADIUS_KM);
   const [report, setReport] = useState<ReportTarget | null>(null);
   const [toast, showToast] = useToast();
 
-  const comparisons = useMemo(() => compareRetails(list.items, retails, prices, products), [list.items, retails, prices, products]);
+  const origin = geo.coords ?? CORRIENTES_CENTER;
+  const { comparisons: allComparisons, prices, warnings } = useMemo(
+    () => fromBackendComparison(comparison, retails, products),
+    [comparison, retails, products],
+  );
+  const { comparisons, hiddenCount } = useMemo(
+    () => filterComparisonsByRadius(allComparisons, origin, radiusKm),
+    [allComparisons, origin, radiusKm],
+  );
   const cheapest = comparisons.find((c) => c.cheapest) ?? null;
   const mostExpensive = comparisons.filter((c) => c.comparable).reduce<typeof cheapest>((acc, c) => (!acc || c.total > acc.total ? c : acc), null);
   const savings = cheapest && mostExpensive ? mostExpensive.total - cheapest.total : 0;
@@ -64,7 +81,7 @@ export function CompareView({ list, products, prices, retails }: {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-titulo text-[32px] font-extrabold leading-tight">Comparación de precios</h1>
-              <span className="rounded-md bg-verde/10 px-2 py-1 text-xs font-semibold text-verde dark:text-menta">{list.nameList}</span>
+              <span className="rounded-md bg-verde/10 dark:bg-menta/10 px-2 py-1 text-xs font-semibold text-verde dark:text-menta">{list.nameList}</span>
             </div>
             <p className="mt-1 text-sm text-texto-suave dark:text-noche-suave">
               {plural(list.items.length, "producto", "productos")} · {plural(retails.length, "comercio", "comercios")} · lista editada{" "}
@@ -81,6 +98,17 @@ export function CompareView({ list, products, prices, retails }: {
           </div>
         </div>
       </div>
+
+      <RadiusFilterBar
+        radiusKm={radiusKm}
+        onRadiusChange={setRadiusKm}
+        usingUserLocation={geo.status === "granted"}
+        requestingLocation={geo.status === "requesting"}
+        locationMessage={geo.message}
+        onRequestLocation={geo.request}
+        shownCount={comparisons.length}
+        hiddenCount={hiddenCount}
+      />
 
       {cheapest ? (
         <section aria-label="Mejor opción" className="appear relative overflow-hidden rounded-2xl bg-verde p-5 text-white sm:p-6 [animation-delay:60ms]">
@@ -113,10 +141,34 @@ export function CompareView({ list, products, prices, retails }: {
             </div>
           </div>
         </section>
+      ) : allComparisons.length > 0 && radiusKm !== null ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-mostaza/60 bg-mostaza/15 px-4 py-3 text-sm">
+          <span>
+            No encontramos comercios con precios para esta lista dentro de los {radiusKm} km ({hiddenCount} afuera de este radio).
+          </span>
+          <button
+            type="button"
+            onClick={() => setRadiusKm(null)}
+            className="h-9 rounded-lg bg-verde px-3.5 text-xs font-bold text-white hover:bg-verde-oscuro"
+          >
+            Ver toda la provincia
+          </button>
+        </div>
       ) : (
         <p className="rounded-2xl border border-mostaza/60 bg-mostaza/15 px-4 py-3 text-sm">
           No encontramos precios publicados para los productos de esta lista.
         </p>
+      )}
+
+      {warnings.length > 0 && (
+        <ul aria-label="Avisos de la comparación" className="appear flex flex-col gap-2 rounded-2xl border border-mostaza/60 bg-mostaza/15 px-4 py-3 text-sm">
+          {warnings.map((warning, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <AlertIcon size={16} className="mt-0.5 shrink-0 text-naranja-texto dark:text-naranja-claro" />
+              <span>{warning}</span>
+            </li>
+          ))}
+        </ul>
       )}
 
       {mode === "comercio" ? (
@@ -141,10 +193,10 @@ export function CompareView({ list, products, prices, retails }: {
         </div>
       )}
 
-      <p className="text-xs text-texto-suave dark:text-noche-suave">Fuentes: API, web scraping y carga manual.</p>
+      <p className="text-xs text-texto-suave dark:text-noche-suave">Fuentes: SEPA, API y carga manual. Los productos discontinuados se excluyen automáticamente.</p>
 
       <ReportPriceModal target={report} onClose={() => setReport(null)}
-        onSent={() => { setReport(null); showToast("¡Gracias! La encontrás en Mis sugerencias"); }} />
+        onSent={() => { setReport(null); showToast("¡Gracias! Tu reporte quedó pendiente de revisión"); }} />
       <Toast message={toast} />
     </>
   );

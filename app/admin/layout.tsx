@@ -1,25 +1,30 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
-import { getReports } from "@/lib/sugerencias.server";
-import { SUGGESTION_STATUS } from "@/lib/sugerencias";
+import { AdminToastProvider } from "@/components/admin/AdminToast";
+import { getPendingReportsCount, requireAdmin } from "@/lib/admin.server";
 
-export const metadata: Metadata = { title: "Administración · Changuito" };
+export const metadata: Metadata = { title: "Panel de administración · Changuito" };
 
-async function Sidebar() {
-  // Si la API falla, el menú se muestra igual, sin el contador
-  const reports = await getReports().catch(() => []);
-  return <AdminSidebar pending={reports.filter((r) => r.status === SUGGESTION_STATUS.pending).length} />;
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<div role="status" aria-label="Cargando el panel" className="flex-1 bg-[#F7F3EE] dark:bg-noche" />}>
+      <AdminFrame>{children}</AdminFrame>
+    </Suspense>
+  );
 }
 
-// El acceso solo para Admin se controla en proxy.ts
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+async function AdminFrame({ children }: { children: ReactNode }) {
+  await requireAdmin(); // solo administradores; si no, vuelve al inicio (o al login si no hay sesión)
+  const pendingReports = await getPendingReportsCount();
+
   return (
-    <div className="flex flex-1 flex-col md:flex-row">
-      <Suspense fallback={<div aria-hidden="true" className="bg-texto dark:bg-sombra md:w-60" />}>
-        <Sidebar />
-      </Suspense>
-      <main className="flex min-w-0 flex-1 flex-col gap-5 px-5 pb-12 pt-7 sm:px-8">{children}</main>
-    </div>
+    <AdminToastProvider>
+      <div className="flex flex-1 flex-col bg-[#F7F3EE] dark:bg-noche md:flex-row">
+        <AdminSidebar pendingReports={pendingReports} />
+        <main className="flex min-w-0 flex-1 flex-col gap-5 px-4 py-6 sm:px-7 sm:pb-10">{children}</main>
+      </div>
+    </AdminToastProvider>
   );
 }

@@ -48,7 +48,7 @@ async function Retail({ params }: { params: PageProps<"/comercios/[id]">["params
                 </a>
               )}
               {retail.dataSource && (
-                <div className="rounded-xl bg-crema/60 dark:bg-elevado px-3 py-2.5">
+                <div className="rounded-xl bg-crema/60 dark:bg-elevado/60 px-3 py-2.5">
                   <p className="text-[11px] uppercase tracking-wide text-texto-suave dark:text-noche-suave">Fuente de precios</p>
                   <p className="mt-0.5 font-semibold">{retail.dataSource}</p>
                 </div>
@@ -70,7 +70,7 @@ async function Retail({ params }: { params: PageProps<"/comercios/[id]">["params
             </dl>
           </section>
 
-          <div className="appear rounded-2xl border border-verde/20 bg-verde/5 p-5 [animation-delay:240ms]">
+          <div className="appear rounded-2xl border border-verde/20 dark:border-menta/20 bg-verde/5 dark:bg-menta/5 p-5 [animation-delay:240ms]">
             <p className="text-sm font-bold text-verde dark:text-menta">¿Comprás seguido acá?</p>
             <p className="mt-1 text-xs leading-relaxed text-texto-suave dark:text-noche-suave">Armá tu lista y compará el total de este comercio con el resto antes de salir.</p>
             <Link href="/listas" className="mt-3 flex h-10 w-fit items-center rounded-lg bg-verde px-3.5 text-[13px] font-semibold text-white hover:bg-verde-oscuro">
@@ -86,10 +86,10 @@ async function Retail({ params }: { params: PageProps<"/comercios/[id]">["params
 function RetailSkeleton() {
   return (
     <div aria-busy="true" aria-label="Cargando el comercio" className="flex animate-pulse flex-col gap-5">
-      <span className="h-52 rounded-2xl bg-white/70 dark:bg-white/10" />
+      <span className="h-52 rounded-2xl bg-white/70 dark:bg-superficie/70" />
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-        <span className="h-96 rounded-2xl bg-white/70 dark:bg-white/10" />
-        <span className="h-72 rounded-2xl bg-white/70 dark:bg-white/10" />
+        <span className="h-96 rounded-2xl bg-white/70 dark:bg-superficie/70" />
+        <span className="h-72 rounded-2xl bg-white/70 dark:bg-superficie/70" />
       </div>
     </div>
   );

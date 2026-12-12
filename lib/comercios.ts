@@ -19,7 +19,10 @@ export type Schedule = {
 
 export type Retail = {
   id: string;
+  /** Identificador único para listas/mapa cuando un comercio tiene más de una sucursal/dirección. */
+  markerKey?: string;
   name: string;
+  chain?: string;
   zone: string;
   url?: string;
   dataSource?: string;

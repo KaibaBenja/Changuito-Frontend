@@ -25,7 +25,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 
   return (
     <button type="button" onClick={toggle} aria-pressed={dark} aria-label="Modo oscuro" title="Modo oscuro"
-      className={`grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/10 ${className}`}>
+      className={`grid size-11 shrink-0 place-items-center rounded-lg ${className}`}>
       <span aria-hidden="true">{dark ? "☀️" : "🌙"}</span>
     </button>
   );

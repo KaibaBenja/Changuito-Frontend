@@ -8,7 +8,7 @@ import { initialLoginState, type LoginField } from "@/lib/definitions";
 import type { ChanguitoState } from "./Changuito";
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja";
+  "h-12 w-full rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-3.5 outline-verde dark:outline-menta focus:outline-2 aria-invalid:border-naranja";
 
 // Tiempo para que se vea la celebración de Changuito antes de cambiar de pantalla
 const CELEBRATION_MS = 1100;
@@ -70,7 +70,7 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
             onMouseDown={(e) => e.preventDefault()}
             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
             className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-crema dark:hover:bg-elevado">
-            <svg className="text-verde dark:text-menta" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
               <circle cx="12" cy="12" r="3" />
@@ -82,7 +82,7 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <label className="flex cursor-pointer items-center gap-2">
-          <input type="checkbox" name="remember" defaultChecked={state.values.remember} className="h-4 w-4 accent-verde" />
+          <input type="checkbox" name="remember" defaultChecked={state.values.remember} className="h-4 w-4 accent-verde dark:accent-menta" />
           Recordar sesión
         </label>
         <Link href="#" className="font-semibold text-verde dark:text-menta hover:underline">¿Olvidaste tu contraseña?</Link>

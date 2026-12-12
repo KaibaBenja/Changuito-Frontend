@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useId, useState, type CSSProperties, type FormEvent } from "react";
 import { createReviewAction } from "@/app/comercios/actions";
 import { MessageIcon, StarIcon } from "@/components/ui/Icons";
@@ -50,7 +51,7 @@ export function ReviewsSection({ retail, initialReviews }: { retail: Retail; ini
         <h2 id="opiniones-titulo" className="font-titulo text-lg font-extrabold">Opiniones de compradores</h2>
         <p className="mt-0.5 text-sm text-texto-suave dark:text-noche-suave">Lo que dice la comunidad sobre {retail.name}.</p>
 
-        <Suspense fallback={<div className="mt-4 h-48 animate-pulse rounded-2xl bg-crema/60 dark:bg-elevado" />}>
+        <Suspense fallback={<div className="mt-4 h-48 animate-pulse rounded-2xl bg-crema/60 dark:bg-elevado/60" />}>
           <ReviewForm retailId={retail.id} onPublished={(review) => {
             setReviews((prev) => [review, ...prev]);
             showToast("Reseña publicada. ¡Gracias!");
@@ -95,6 +96,20 @@ function ReviewForm({ retailId, onPublished }: { retailId: string; onPublished: 
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
+  if (!user) {
+    return (
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-borde dark:border-noche-borde bg-crema/40 dark:bg-elevado/40 p-4">
+        <div>
+          <p className="flex items-center gap-2 text-sm font-bold"><MessageIcon size={17} className="text-verde dark:text-menta" /> ¿Querés dejar tu reseña?</p>
+          <p className="mt-0.5 text-xs text-texto-suave dark:text-noche-suave">Iniciá sesión para puntuar y comentar sobre este comercio.</p>
+        </div>
+        <Link href="/login" className="flex h-10 items-center rounded-[10px] bg-verde px-4 text-sm font-bold text-white hover:bg-verde-oscuro">
+          Iniciar sesión
+        </Link>
+      </div>
+    );
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (pending) return;
@@ -120,7 +135,7 @@ function ReviewForm({ retailId, onPublished }: { retailId: string; onPublished: 
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-4 flex flex-col gap-3 rounded-2xl border border-borde dark:border-noche-borde bg-crema/40 dark:bg-elevado p-4">
+    <form onSubmit={submit} noValidate className="mt-4 flex flex-col gap-3 rounded-2xl border border-borde dark:border-noche-borde bg-crema/40 dark:bg-elevado/40 p-4">
       <p className="flex items-center gap-2 text-sm font-bold"><MessageIcon size={17} className="text-verde dark:text-menta" /> Dejá tu reseña</p>
       <StarPicker value={score} onChange={(v) => { setScore(v); setError(null); }} />
       <label htmlFor={`${ids}-comentario`} className="sr-only">Comentario</label>
@@ -128,7 +143,7 @@ function ReviewForm({ retailId, onPublished }: { retailId: string; onPublished: 
         onChange={(e) => { setCommentary(e.target.value); setError(null); }}
         placeholder="¿Cómo fue tu experiencia? Precios, atención, stock…"
         aria-invalid={!!error || undefined} aria-describedby={error ? `${ids}-error` : undefined}
-        className="w-full resize-none rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-3.5 py-3 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
+        className="w-full resize-none rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-3.5 py-3 outline-verde dark:outline-menta focus:outline-2 aria-invalid:border-naranja" />
       {error && <p id={`${ids}-error`} role="alert" className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{error}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-texto-suave dark:text-noche-suave">{user ? `Se publica como ${user.name} ${user.lastName.charAt(0)}.` : "Se publica con tu nombre."}</p>

@@ -43,16 +43,6 @@ export async function getToken(): Promise<string | undefined> {
   return (await cookies()).get(TOKEN_COOKIE)?.value;
 }
 
-/** Id del usuario logueado (claim `sub` del JWT; la firma la valida el backend). */
-export async function getUserId(): Promise<string | undefined> {
-  const token = await getToken();
-  try {
-    return token && JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8")).sub;
-  } catch {
-    return undefined;
-  }
-}
-
 export async function apiFetch<T = unknown>(path: string, options: ApiFetchOptions = {}): Promise<T> {
   const { json, auth = true, headers: extraHeaders, ...init } = options;
 

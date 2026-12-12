@@ -96,6 +96,7 @@ body {
   border-color: #085A2E;
   box-shadow: 0 10px 24px rgba(8, 90, 46, .12);
 }
+.dark .list-card > article:hover { border-color: var(--color-menta); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
 .list-card-icon { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
 .list-card > article:hover .list-card-icon { transform: rotate(-8deg) scale(1.08); }
 .list-card-out { animation: card-out .26s ease-in forwards; }
@@ -146,6 +147,12 @@ body {
   box-shadow: 0 0 0 6px rgba(221, 110, 61, .25);
 }
 .leaflet-container { font-family: var(--font-inter), sans-serif; }
+/* Mapa en modo oscuro: solo se invierten las baldosas, los marcadores y controles quedan como están */
+.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9); }
+.dark .leaflet-container { background: var(--color-sombra); }
+.dark .leaflet-popup-content-wrapper, .dark .leaflet-popup-tip { background: var(--color-superficie); color: var(--color-noche-texto); }
+.dark .leaflet-bar a { background: var(--color-superficie); color: var(--color-noche-texto); border-color: var(--color-noche-borde); }
+.dark .leaflet-bar a:hover { background: var(--color-elevado); }
 
 @media (prefers-reduced-motion: reduce) {
   .appear, .list-card, .list-card-out, .modal[open], .modal[data-closing], .modal::backdrop, .toast, .row-in, .bar-grow { animation: none; }

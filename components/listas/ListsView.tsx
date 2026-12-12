@@ -1,41 +1,28 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useId, useState, useTransition, type CSSProperties } from "react";
-import { useForm } from "react-hook-form";
+import { Suspense, useEffect, useId, useState, type CSSProperties, type FormEvent } from "react";
 import { createListAction, deleteListAction } from "@/app/listas/actions";
 import { Changuito } from "@/components/auth/Changuito";
 import { useUser } from "@/components/providers/UserProvider";
 import { Modal } from "@/components/ui/Modal";
 import { formatPrice, formatRelativeDate, parsePrice } from "@/lib/format";
 import type { ShoppingListSummary } from "@/lib/listas";
-import { listSchema } from "@/lib/schemas";
 
 const CELEBRATION_MS = 1100;
-const NEW_LIST_PATH = "/listas/nueva";
+const REMOVE_MS = 260;
 
-export function ListsView({ initialLists: lists }: { initialLists: ShoppingListSummary[] }) {
+export function ListsView({ initialLists }: { initialLists: ShoppingListSummary[] }) {
+  const [lists, setLists] = useState(initialLists);
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [toDelete, setToDelete] = useState<ShoppingListSummary | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  const [deleting, startDelete] = useTransition();
   const [toast, setToast] = useState<string | null>(null);
 
   const q = query.trim().toLowerCase();
   const visible = lists.filter((l) => !q || l.nameList.toLowerCase().includes(q));
   const countText = visible.length === 1 ? "1 lista" : `${visible.length} listas`;
-
-  // /listas/nueva (enlace "Crear lista" del menú) muestra esta vista con el formulario abierto
-  const onNewListPath = usePathname() === NEW_LIST_PATH;
-
-  function closeCreate() {
-    setCreating(false);
-    // replaceState en vez de router.replace: cambia la URL sin volver a montar la vista
-    if (onNewListPath) window.history.replaceState(null, "", "/listas");
-  }
 
   useEffect(() => {
     if (!toast) return;
@@ -43,22 +30,31 @@ export function ListsView({ initialLists: lists }: { initialLists: ShoppingListS
     return () => clearTimeout(timer);
   }, [toast]);
 
-  function handleCreated(nameList: string) {
-    closeCreate();
+  function handleCreated(list: ShoppingListSummary) {
+    setCreating(false);
     setQuery("");
-    setToast(`Lista «${nameList}» creada`);
+    setLists((prev) => [list, ...prev]);
+    setToast(`Lista «${list.nameList}» creada`);
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!toDelete) return;
     const { id, nameList } = toDelete;
     setToDelete(null);
     setRemovingId(id);
-    startDelete(async () => {
-      const result = await deleteListAction(id).catch(() => ({ ok: false as const, error: "No se pudo eliminar. Probá de nuevo." }));
+
+    const result = await deleteListAction(id);
+    if (!result.ok) {
       setRemovingId(null);
-      setToast(result.ok ? `Lista «${nameList}» eliminada` : result.error);
-    });
+      setToast(result.error);
+      return;
+    }
+
+    setTimeout(() => {
+      setLists((prev) => prev.filter((l) => l.id !== id));
+      setRemovingId(null);
+      setToast(`Lista «${nameList}» eliminada`);
+    }, REMOVE_MS);
   }
 
   return (
@@ -81,13 +77,13 @@ export function ListsView({ initialLists: lists }: { initialLists: ShoppingListS
       <div className="appear flex flex-wrap items-center gap-3 [animation-delay:60ms]">
         <div className="relative max-w-[480px] flex-[1_1_320px]">
           <label htmlFor="buscar-listas" className="sr-only">Buscar en mis listas</label>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-            strokeLinecap="round" aria-hidden="true" className="text-texto-suave dark:text-noche-suave absolute left-3.5 top-[15px]">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#56625A" strokeWidth="2"
+            strokeLinecap="round" aria-hidden="true" className="absolute left-3.5 top-[15px]">
             <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
           </svg>
           <input id="buscar-listas" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar en mis listas…"
-            className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie pl-10.5 pr-3.5 outline-verde focus:outline-2" />
+            className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie pl-10.5 pr-3.5 outline-verde dark:outline-menta focus:outline-2" />
         </div>
         <span className="text-sm text-texto-suave dark:text-noche-suave" aria-live="polite">{countText}</span>
       </div>
@@ -96,14 +92,14 @@ export function ListsView({ initialLists: lists }: { initialLists: ShoppingListS
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
           {visible.map((list, i) => (
             <ListCard key={list.id} list={list} index={i} removing={removingId === list.id}
-              deleting={deleting} onDelete={() => setToDelete(list)} />
+              onDelete={() => setToDelete(list)} />
           ))}
         </ul>
       ) : (
         <EmptyState searching={q !== ""} onCreate={() => setCreating(true)} />
       )}
 
-      <CreateListModal open={creating || onNewListPath} onClose={closeCreate} onCreated={handleCreated} />
+      <CreateListModal open={creating} existing={lists} onClose={() => setCreating(false)} onCreated={handleCreated} />
 
       <Modal open={toDelete !== null} onClose={() => setToDelete(null)} labelledBy="eliminar-titulo" role="alertdialog">
         <Changuito state="private" className="mx-auto h-auto w-24" />
@@ -139,15 +135,15 @@ function Greeting() {
   return <span className="text-[15px] text-texto-suave dark:text-noche-suave">{user ? `Hola, ${user.name}` : "Hola"}</span>;
 }
 
-function ListCard({ list, index, removing, deleting, onDelete }: {
-  list: ShoppingListSummary; index: number; removing: boolean; deleting: boolean; onDelete: () => void;
+function ListCard({ list, index, removing, onDelete }: {
+  list: ShoppingListSummary; index: number; removing: boolean; onDelete: () => void;
 }) {
   return (
     <li className={`list-card ${removing ? "list-card-out" : ""}`} style={{ "--i": index } as CSSProperties}>
       <article className="flex h-full flex-col gap-3.5 rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-5">
         <div className="flex items-start justify-between gap-2">
           <span className="list-card-icon grid size-11 shrink-0 place-items-center rounded-xl bg-crema dark:bg-elevado">
-            <svg className="text-verde dark:text-menta" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
               strokeLinecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
           </span>
           <span className="rounded-md bg-mostaza px-2 py-1 text-xs font-semibold text-[#3A2A08]">
@@ -167,12 +163,12 @@ function ListCard({ list, index, removing, deleting, onDelete }: {
           </Link>
           <Link href={`/listas/${list.id}`} aria-label={`Editar ${list.nameList}`}
             className="grid size-11 place-items-center rounded-[10px] border border-borde dark:border-noche-borde hover:bg-crema dark:hover:bg-elevado">
-            <svg className="text-verde dark:text-menta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
           </Link>
-          <button type="button" onClick={onDelete} disabled={deleting} aria-label={`Eliminar ${list.nameList}`}
+          <button type="button" onClick={onDelete} aria-label={`Eliminar ${list.nameList}`}
             className="grid size-11 place-items-center rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie hover:bg-crema dark:hover:bg-elevado">
-            <svg className="text-naranja-texto dark:text-naranja-claro" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9461A" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
           </button>
         </div>
@@ -199,68 +195,96 @@ function EmptyState({ searching, onCreate }: { searching: boolean; onCreate: () 
   );
 }
 
-function CreateListModal({ open, onClose, onCreated }: {
+function CreateListModal({ open, existing, onClose, onCreated }: {
   open: boolean;
+  existing: ShoppingListSummary[];
   onClose: () => void;
-  onCreated: (nameList: string) => void;
+  onCreated: (list: ShoppingListSummary) => void;
 }) {
   const ids = useId();
-  const { register, handleSubmit, reset, setError, formState: { errors } } =
-    useForm({ resolver: zodResolver(listSchema), defaultValues: { name: "", price: "" } });
+  const [name, setName] = useState("");
+  const [price, setPrice] = useState("");
+  const [errors, setErrors] = useState<{ name?: string; price?: string; form?: string }>({});
+  const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
-  const [pending, startTransition] = useTransition();
 
   // Formulario limpio cada vez que se abre
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setDone(false);
+    if (open) {
+      setName("");
+      setPrice("");
+      setErrors({});
+      setSaving(false);
+      setDone(false);
+    }
   }
-  useEffect(() => {
-    if (open) reset();
-  }, [open, reset]);
 
-  const submit = handleSubmit(({ name, price }) => {
-    startTransition(async () => {
-      const result = await createListAction(name, parsePrice(price))
-        .catch(() => ({ ok: false as const, error: "No se pudo crear la lista." }));
-      if (!result.ok) return setError("name", { message: result.error });
-      setDone(true);
-      setTimeout(() => onCreated(name), CELEBRATION_MS);
-    });
-  });
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (saving || done) return;
+
+    // Mismas reglas que el backend: nombre obligatorio (máx. 100), único por usuario; precio obligatorio
+    const nameList = name.trim();
+    const referencePrice = parsePrice(price);
+    const next: typeof errors = {};
+    if (!nameList) next.name = "Ingresá un nombre.";
+    else if (nameList.length > 100) next.name = "Máximo 100 caracteres.";
+    else if (existing.some((l) => l.nameList.toLowerCase() === nameList.toLowerCase())) next.name = "Ya tenés una lista con ese nombre.";
+    if (Number.isNaN(referencePrice)) next.price = "Ingresá un precio de referencia.";
+    else if (referencePrice < 0) next.price = "El precio no puede ser negativo.";
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
+
+    setSaving(true);
+    const result = await createListAction(nameList, referencePrice);
+    if (!result.ok) {
+      setSaving(false);
+      if (result.status === 409) setErrors({ name: result.error });
+      else setErrors({ form: result.error });
+      return;
+    }
+
+    setSaving(false);
+    setDone(true);
+    setTimeout(() => {
+      onCreated(result.data);
+    }, CELEBRATION_MS);
+  }
 
   return (
     <Modal open={open} onClose={onClose} labelledBy={`${ids}-titulo`}>
       <Changuito state={done ? "happy" : "idle"} className="mx-auto h-auto w-24" />
       <h2 id={`${ids}-titulo`} className="font-titulo text-[22px] font-extrabold">Nueva lista</h2>
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-nombre`} className="text-[13px] font-semibold">Nombre de la lista</label>
-          <input id={`${ids}-nombre`} {...register("name")} maxLength={100}
+          <input id={`${ids}-nombre`} value={name} onChange={(e) => setName(e.target.value)} maxLength={100}
             placeholder="Ej.: Cena familiar" autoFocus aria-invalid={!!errors.name || undefined}
             aria-describedby={errors.name ? `${ids}-nombre-error` : undefined}
-            className="h-12 rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
-          {errors.name && <span id={`${ids}-nombre-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.name.message}</span>}
+            className="h-12 rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde dark:outline-menta focus:outline-2 aria-invalid:border-naranja" />
+          {errors.name && <span id={`${ids}-nombre-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.name}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-precio`} className="text-[13px] font-semibold">Precio de referencia</label>
-          <input id={`${ids}-precio`} {...register("price")} inputMode="decimal"
+          <input id={`${ids}-precio`} value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal"
             placeholder="$ 0" aria-invalid={!!errors.price || undefined}
             aria-describedby={errors.price ? `${ids}-precio-error` : `${ids}-precio-ayuda`}
-            className="h-12 rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja dark:aria-invalid:border-naranja" />
+            className="h-12 rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde dark:outline-menta focus:outline-2 aria-invalid:border-naranja" />
           {errors.price
-            ? <span id={`${ids}-precio-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.price.message}</span>
+            ? <span id={`${ids}-precio-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.price}</span>
             : <span id={`${ids}-precio-ayuda`} className="text-xs text-texto-suave dark:text-noche-suave">Cuánto esperás gastar. Te sirve para comparar.</span>}
         </div>
+        {errors.form && <p role="alert" className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{errors.form}</p>}
         <div className="flex flex-wrap justify-end gap-2.5">
-          <button type="button" onClick={onClose}
-            className="h-11.5 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4.5 text-sm font-semibold hover:bg-crema dark:hover:bg-elevado">
+          <button type="button" onClick={onClose} disabled={saving}
+            className="h-11.5 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4.5 text-sm font-semibold hover:bg-crema dark:hover:bg-elevado disabled:opacity-70">
             Cancelar
           </button>
-          <button type="submit" disabled={done || pending}
+          <button type="submit" disabled={saving || done}
             className="h-11.5 rounded-[10px] bg-verde px-4.5 text-sm font-bold text-white hover:bg-verde-oscuro disabled:opacity-70">
-            {done ? "¡Lista creada!" : pending ? "Creando…" : "Crear lista"}
+            {done ? "¡Lista creada!" : saving ? "Creando…" : "Crear lista"}
           </button>
         </div>
       </form>

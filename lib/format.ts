@@ -54,8 +54,3 @@ export function formatDistance(km: number): string {
 export function initials(name: string): string {
   return name.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
 }
-
-/** Para buscar sin importar mayúsculas ni acentos: "Café" → "cafe" */
-export function normalizeText(text: string): string {
-  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-}
