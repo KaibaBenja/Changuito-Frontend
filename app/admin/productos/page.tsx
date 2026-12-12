@@ -46,8 +46,8 @@ async function Products({ searchParams }: { searchParams: Promise<RawSearchParam
               <th scope="row" className={`${cellClass} font-semibold`}>{p.name}</th>
               <td className={cellClass}>{p.brand}</td>
               <td className={cellClass}>{p.categoryName}</td>
-              <td className={`${cellClass} text-[13px] text-texto-suave`}>{p.unitOfMeasurement}</td>
-              <td className={`${cellClass} text-[13px] text-texto-suave`}>
+              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{p.unitOfMeasurement}</td>
+              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>
                 {p.retailsCount === null ? "—" : `${p.retailsCount} ${p.retailsCount === 1 ? "comercio" : "comercios"}`}
               </td>
               <td className={cellClass}>

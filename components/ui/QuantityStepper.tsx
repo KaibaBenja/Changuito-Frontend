@@ -12,14 +12,14 @@ export function QuantityStepper({ value, onChange, label, min = 1, max = 99 }: {
   max?: number;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex h-10 items-center rounded-full border border-borde bg-white">
+    <div role="group" aria-label={label} className="flex h-10 items-center rounded-full border border-borde dark:border-noche-borde bg-white dark:bg-superficie">
       <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="Restar uno"
-        className="grid size-10 place-items-center rounded-full text-verde hover:bg-crema disabled:text-borde disabled:hover:bg-transparent">
+        className="grid size-10 place-items-center rounded-full text-verde dark:text-menta hover:bg-crema dark:hover:bg-elevado disabled:text-borde dark:disabled:text-noche-borde disabled:hover:bg-transparent">
         <MinusIcon size={16} />
       </button>
       <span aria-live="polite" className="w-7 text-center text-sm font-bold tabular-nums">{value}</span>
       <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Sumar uno"
-        className="grid size-10 place-items-center rounded-full text-verde hover:bg-crema disabled:text-borde disabled:hover:bg-transparent">
+        className="grid size-10 place-items-center rounded-full text-verde dark:text-menta hover:bg-crema dark:hover:bg-elevado disabled:text-borde dark:disabled:text-noche-borde disabled:hover:bg-transparent">
         <PlusIcon size={16} />
       </button>
     </div>

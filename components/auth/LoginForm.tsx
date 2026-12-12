@@ -8,7 +8,7 @@ import { initialLoginState, type LoginField } from "@/lib/definitions";
 import type { ChanguitoState } from "./Changuito";
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-borde bg-white px-3.5 outline-verde focus:outline-2 aria-invalid:border-naranja";
+  "h-12 w-full rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-3.5 outline-verde dark:outline-menta focus:outline-2 aria-invalid:border-naranja";
 
 // Tiempo para que se vea la celebración de Changuito antes de cambiar de pantalla
 const CELEBRATION_MS = 1100;
@@ -42,7 +42,7 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
 
   const fieldError = (field: LoginField) =>
     state.errors[field] ? (
-      <span id={`login-${field}-error`} className="text-xs font-medium text-naranja-texto">{state.errors[field]}</span>
+      <span id={`login-${field}-error`} className="text-xs font-medium text-naranja-texto dark:text-naranja-claro">{state.errors[field]}</span>
     ) : null;
   const invalid = (field: LoginField) =>
     state.errors[field] ? { "aria-invalid": true, "aria-describedby": `login-${field}-error` } : {};
@@ -69,7 +69,7 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
             }}
             onMouseDown={(e) => e.preventDefault()}
             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-            className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-crema">
+            className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg hover:bg-crema dark:hover:bg-elevado">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#085A2E" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
@@ -82,14 +82,14 @@ export default function LoginForm({ onMascotChange }: { onMascotChange?: (state:
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <label className="flex cursor-pointer items-center gap-2">
-          <input type="checkbox" name="remember" defaultChecked={state.values.remember} className="h-4 w-4 accent-verde" />
+          <input type="checkbox" name="remember" defaultChecked={state.values.remember} className="h-4 w-4 accent-verde dark:accent-menta" />
           Recordar sesión
         </label>
-        <Link href="#" className="font-semibold text-verde hover:underline">¿Olvidaste tu contraseña?</Link>
+        <Link href="#" className="font-semibold text-verde dark:text-menta hover:underline">¿Olvidaste tu contraseña?</Link>
       </div>
 
       {state.message && (
-        <p role="alert" className="text-sm font-medium text-naranja-texto">{state.message}</p>
+        <p role="alert" className="text-sm font-medium text-naranja-texto dark:text-naranja-claro">{state.message}</p>
       )}
 
       <button type="submit" disabled={isPending || state.ok}

@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
 import { UserProvider } from "@/components/providers/UserProvider";
 import { getOptionalUser } from "@/lib/user";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -20,8 +21,9 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={`${inter.variable} ${jakarta.variable}`}>
+    <html lang="es" className={`${inter.variable} ${jakarta.variable}`} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col font-sans antialiased">
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <UserProvider userPromise={getOptionalUser()}>
           {/* Suspense: en rutas dinámicas (/listas/[id], /comercios/[id]) la ruta recién se conoce al pedirla */}
           <Suspense fallback={<div aria-hidden="true" className="h-[68px] bg-verde" />}>

@@ -18,7 +18,7 @@ export function AdminSidebar({ pendingReports }: { pendingReports: number }) {
 
   return (
     <nav aria-label="Administración"
-      className="flex flex-col gap-1 bg-texto px-3.5 py-5 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto">
+      className="flex flex-col gap-1 bg-texto dark:bg-sombra px-3.5 py-5 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto">
       <div className="flex items-center gap-2 px-2 pb-4">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E7B466" strokeWidth="2"
           strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -52,15 +52,15 @@ async function Users({ searchParams }: { searchParams: Promise<RawSearchParams> 
           {view.items.map((u) => (
             <tr key={u.id} className={rowClass}>
               <th scope="row" className={`${cellClass} font-semibold`}>{u.name} {u.lastName}</th>
-              <td className={`${cellClass} text-[13px] text-texto-suave`}>{u.email}</td>
+              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{u.email}</td>
               <td className={cellClass}>
                 <Badge tone={u.isAdmin ? "green" : "sand"}>{u.isAdmin ? "Administrador" : "Usuario"}</Badge>
               </td>
-              <td className={`${cellClass} text-[13px] text-texto-suave`}>{formatMonthYear(u.createdAt)}</td>
+              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{formatMonthYear(u.createdAt)}</td>
               <td className={cellClass}>{u.listsCount}</td>
               <td className={cellClass}>
                 {u.id === me.id ? (
-                  <span className="text-xs text-texto-suave">Es tu cuenta</span>
+                  <span className="text-xs text-texto-suave dark:text-noche-suave">Es tu cuenta</span>
                 ) : (
                   <ConfirmButton
                     title="¿Eliminar este usuario?"

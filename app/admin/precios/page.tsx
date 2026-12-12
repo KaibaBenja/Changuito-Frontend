@@ -70,9 +70,9 @@ async function Prices({ searchParams }: { searchParams: Promise<RawSearchParams>
               <th scope="row" className={`${cellClass} font-semibold`}>{p.productName}</th>
               <td className={cellClass}>{p.retailName}</td>
               <td className={`${cellClass} font-semibold`}>{formatMoney(p.value)}</td>
-              <td className={`${cellClass} text-[13px] text-texto-suave`}>{p.quantity}</td>
+              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{p.quantity}</td>
               <td className={cellClass}><Pill>{priceSourceLabel(p.source)}</Pill></td>
-              <td className={`${cellClass} text-[13px] text-texto-suave`}>{formatWhen(p.updatedAt)}</td>
+              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{formatWhen(p.updatedAt)}</td>
               <td className={cellClass}>
                 <div className="flex flex-wrap gap-1.5">
                   <PriceFormDialog price={p} retails={retailOptions} />

@@ -61,7 +61,7 @@ export default function HomePage() {
       {/* Funcionalidades principales */}
       <section aria-labelledby="funciones-titulo" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold text-naranja-texto">Todo en un solo lugar</p>
+          <p className="text-sm font-semibold text-naranja-texto dark:text-naranja-claro">Todo en un solo lugar</p>
           <h2 id="funciones-titulo" className="font-titulo text-2xl font-extrabold sm:text-[28px]">
             ¿Qué podés hacer con Changuito?
           </h2>
@@ -95,17 +95,17 @@ export default function HomePage() {
             },
           ].map((card, i) => (
             <li key={card.title} className="list-card" style={{ "--i": i } as CSSProperties}>
-              <article className="flex h-full flex-col gap-4 rounded-2xl border border-borde bg-white p-6">
-                <span className="list-card-icon grid size-12 place-items-center rounded-xl bg-crema text-verde">
+              <article className="flex h-full flex-col gap-4 rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-6">
+                <span className="list-card-icon grid size-12 place-items-center rounded-xl bg-crema dark:bg-elevado text-verde dark:text-menta">
                   {card.icon}
                 </span>
                 <div className="flex flex-col gap-1.5">
                   <h3 className="font-titulo text-lg font-extrabold">{card.title}</h3>
-                  <p className="text-sm leading-relaxed text-texto-suave">{card.description}</p>
+                  <p className="text-sm leading-relaxed text-texto-suave dark:text-noche-suave">{card.description}</p>
                 </div>
                 <Link
                   href={card.href}
-                  className="mt-auto inline-flex w-fit items-center gap-1.5 text-sm font-bold text-verde hover:text-verde-oscuro hover:underline"
+                  className="mt-auto inline-flex w-fit items-center gap-1.5 text-sm font-bold text-verde dark:text-menta hover:text-verde-oscuro dark:hover:text-menta hover:underline"
                 >
                   {card.cta} <ArrowRightIcon size={15} />
                 </Link>
@@ -118,7 +118,7 @@ export default function HomePage() {
       {/* Cómo funciona */}
       <section
         aria-labelledby="pasos-titulo"
-        className="appear rounded-2xl border border-borde bg-white p-6 sm:p-8 [animation-delay:180ms]"
+        className="appear rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-6 sm:p-8 [animation-delay:180ms]"
       >
         <h2 id="pasos-titulo" className="font-titulo text-xl font-extrabold">
           Cómo funciona en 3 pasos
@@ -147,7 +147,7 @@ export default function HomePage() {
               </span>
               <div>
                 <p className="font-titulo text-sm font-extrabold">{item.title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-texto-suave">{item.text}</p>
+                <p className="mt-1 text-xs leading-relaxed text-texto-suave dark:text-noche-suave">{item.text}</p>
               </div>
             </li>
           ))}
@@ -165,7 +165,7 @@ async function HeroActions() {
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <Link
           href="/listas"
-          className="btn-pop flex h-12 items-center gap-2 rounded-xl bg-mostaza px-5.5 text-sm font-bold text-verde-oscuro hover:bg-crema"
+          className="btn-pop flex h-12 items-center gap-2 rounded-xl bg-mostaza px-5.5 text-sm font-bold text-verde-oscuro hover:bg-crema dark:hover:bg-elevado"
         >
           Ir a mis listas <ArrowRightIcon size={17} />
         </Link>
@@ -183,7 +183,7 @@ async function HeroActions() {
     <div className="mt-2 flex flex-wrap items-center gap-3">
       <Link
         href="/comparar"
-        className="btn-pop flex h-12 items-center gap-2 rounded-xl bg-mostaza px-5.5 text-sm font-bold text-verde-oscuro hover:bg-crema"
+        className="btn-pop flex h-12 items-center gap-2 rounded-xl bg-mostaza px-5.5 text-sm font-bold text-verde-oscuro hover:bg-crema dark:hover:bg-elevado"
       >
         <TrendDownIcon size={17} /> Armar lista y comparar
       </Link>
@@ -239,15 +239,15 @@ async function LiveStats() {
   return (
     <section aria-label="Datos disponibles en Changuito" className="appear grid gap-3 sm:grid-cols-3 [animation-delay:80ms]">
       {stats.map((stat) => (
-        <div key={stat.label} className="flex items-center gap-3.5 rounded-2xl border border-borde bg-white px-5 py-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-crema text-verde">
+        <div key={stat.label} className="flex items-center gap-3.5 rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-5 py-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-crema dark:bg-elevado text-verde dark:text-menta">
             {stat.icon}
           </span>
           <div>
-            <p className="font-titulo text-2xl font-extrabold leading-none tabular-nums text-verde">
+            <p className="font-titulo text-2xl font-extrabold leading-none tabular-nums text-verde dark:text-menta">
               {stat.value.toLocaleString("es-AR")}
             </p>
-            <p className="mt-1 text-xs font-medium text-texto-suave">{stat.label}</p>
+            <p className="mt-1 text-xs font-medium text-texto-suave dark:text-noche-suave">{stat.label}</p>
           </div>
         </div>
       ))}
@@ -259,7 +259,7 @@ function StatsSkeleton() {
   return (
     <div aria-busy="true" className="grid gap-3 sm:grid-cols-3">
       {Array.from({ length: 3 }, (_, i) => (
-        <span key={i} className="h-20 animate-pulse rounded-2xl bg-white/70" />
+        <span key={i} className="h-20 animate-pulse rounded-2xl bg-white/70 dark:bg-superficie/70" />
       ))}
     </div>
   );

@@ -40,7 +40,7 @@ async function Categories({ searchParams }: { searchParams: Promise<RawSearchPar
           {view.items.map((c) => (
             <tr key={c.id} className={rowClass}>
               <th scope="row" className={`${cellClass} font-semibold`}>{c.name}</th>
-              <td className={`${cellClass} text-[13px] text-texto-suave`}>{c.description || "—"}</td>
+              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{c.description || "—"}</td>
               <td className={cellClass}>{new Intl.NumberFormat("es-AR").format(c.productsCount)}</td>
               <td className={cellClass}>
                 <div className="flex flex-wrap gap-1.5">

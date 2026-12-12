@@ -40,15 +40,15 @@ function ComparatorSkeleton() {
   return (
     <div aria-busy="true" aria-label="Cargando comparador" className="flex animate-pulse flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <span className="h-4 w-44 rounded bg-white/70" />
-        <span className="h-9 w-80 rounded bg-white/70" />
+        <span className="h-4 w-44 rounded bg-white/70 dark:bg-superficie/70" />
+        <span className="h-9 w-80 rounded bg-white/70 dark:bg-superficie/70" />
       </div>
       <div className="grid gap-5 lg:grid-cols-[1.65fr_1fr]">
         <div className="flex flex-col gap-5">
-          <span className="h-52 rounded-2xl bg-white/70" />
-          <span className="h-72 rounded-2xl bg-white/70" />
+          <span className="h-52 rounded-2xl bg-white/70 dark:bg-superficie/70" />
+          <span className="h-72 rounded-2xl bg-white/70 dark:bg-superficie/70" />
         </div>
-        <span className="h-[520px] rounded-2xl bg-white/70" />
+        <span className="h-[520px] rounded-2xl bg-white/70 dark:bg-superficie/70" />
       </div>
     </div>
   );

@@ -15,7 +15,7 @@ import { formatDistance } from "@/lib/format";
 // Leaflet usa `window`: el mapa se carga solo en el navegador
 const RetailMap = dynamic(() => import("@/components/mapa/RetailMap"), {
   ssr: false,
-  loading: () => <div className="grid size-full place-items-center bg-crema/60 text-sm text-texto-suave">Cargando mapa…</div>,
+  loading: () => <div className="grid size-full place-items-center bg-crema/60 dark:bg-elevado/60 text-sm text-texto-suave dark:text-noche-suave">Cargando mapa…</div>,
 });
 
 export function MapView({ retails }: { retails: Retail[] }) {
@@ -55,31 +55,31 @@ export function MapView({ retails }: { retails: Retail[] }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
       <section aria-labelledby="cercanos-titulo"
-        className="appear order-2 flex flex-col rounded-2xl border border-borde bg-white/80 p-4 lg:order-1 lg:h-[calc(100dvh-14rem)] lg:min-h-[520px]">
+        className="appear order-2 flex flex-col rounded-2xl border border-borde dark:border-noche-borde bg-white/80 dark:bg-superficie/80 p-4 lg:order-1 lg:h-[calc(100dvh-14rem)] lg:min-h-[520px]">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 id="cercanos-titulo" className="font-titulo text-base font-extrabold">Supermercados cercanos</h2>
-            <p className="text-xs text-texto-suave">{granted ? "Ordenados por distancia a tu ubicación" : "Distancias desde el centro de Corrientes"}</p>
+            <p className="text-xs text-texto-suave dark:text-noche-suave">{granted ? "Ordenados por distancia a tu ubicación" : "Distancias desde el centro de Corrientes"}</p>
           </div>
-          <span className="rounded-full bg-crema px-2.5 py-0.5 text-xs font-bold" aria-label={`${visible.length} comercios`}>{visible.length}</span>
+          <span className="rounded-full bg-crema dark:bg-elevado px-2.5 py-0.5 text-xs font-bold" aria-label={`${visible.length} comercios`}>{visible.length}</span>
         </div>
 
         <div className="relative mt-3">
           <label htmlFor="buscar-comercio" className="sr-only">Buscar comercio o zona</label>
-          <SearchIcon size={18} className="absolute left-3.5 top-[15px] text-texto-suave" />
+          <SearchIcon size={18} className="absolute left-3.5 top-[15px] text-texto-suave dark:text-noche-suave" />
           <input id="buscar-comercio" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar comercio o zona…"
-            className="h-12 w-full rounded-xl border border-borde bg-white pl-10.5 pr-3.5 outline-verde focus:outline-2" />
+            className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie pl-10.5 pr-3.5 outline-verde dark:outline-menta focus:outline-2" />
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" aria-pressed={onlyOpen} onClick={() => setOnlyOpen((v) => !v)}
             className={`flex h-10 items-center gap-2 rounded-xl border px-3 text-[13px] font-semibold transition-colors ${
-              onlyOpen ? "border-verde bg-verde text-white" : "border-borde bg-white text-texto-suave hover:border-verde hover:text-verde"}`}>
+              onlyOpen ? "border-verde dark:border-menta bg-verde text-white" : "border-borde dark:border-noche-borde bg-white dark:bg-superficie text-texto-suave dark:text-noche-suave hover:border-verde dark:hover:border-menta hover:text-verde dark:hover:text-menta"}`}>
             <span className={`size-2 rounded-full ${onlyOpen ? "bg-mostaza" : "bg-verde"}`} /> Solo abiertos ahora
           </button>
           <button type="button" onClick={geo.request} disabled={geo.status === "requesting"}
             className={`flex h-10 items-center gap-2 rounded-xl border px-3 text-[13px] font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 ${
-              granted ? "border-verde/30 bg-verde/10 text-verde" : "border-borde bg-white text-texto-suave hover:border-verde hover:text-verde"}`}>
+              granted ? "border-verde/30 dark:border-menta/30 bg-verde/10 dark:bg-menta/10 text-verde dark:text-menta" : "border-borde dark:border-noche-borde bg-white dark:bg-superficie text-texto-suave dark:text-noche-suave hover:border-verde dark:hover:border-menta hover:text-verde dark:hover:text-menta"}`}>
             <LocateIcon size={16} />
             {geo.status === "requesting" ? "Buscando…" : granted ? "Actualizar ubicación" : "Usar mi ubicación"}
           </button>
@@ -90,13 +90,13 @@ export function MapView({ retails }: { retails: Retail[] }) {
           <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por cadena">
             <button type="button" aria-pressed={!chain} onClick={() => setChain(null)}
               className={`h-8 rounded-full border px-2.5 text-xs font-semibold transition-colors ${
-                !chain ? "border-verde bg-verde text-white" : "border-borde bg-white text-texto-suave hover:border-verde hover:text-verde"}`}>
+                !chain ? "border-verde dark:border-menta bg-verde text-white" : "border-borde dark:border-noche-borde bg-white dark:bg-superficie text-texto-suave dark:text-noche-suave hover:border-verde dark:hover:border-menta hover:text-verde dark:hover:text-menta"}`}>
               Todas las cadenas
             </button>
             {chains.map((c) => (
               <button key={c} type="button" aria-pressed={chain === c} onClick={() => setChain(chain === c ? null : c)}
                 className={`h-8 rounded-full border px-2.5 text-xs font-semibold transition-colors ${
-                  chain === c ? "border-verde bg-verde text-white" : "border-borde bg-white text-texto-suave hover:border-verde hover:text-verde"}`}>
+                  chain === c ? "border-verde dark:border-menta bg-verde text-white" : "border-borde dark:border-noche-borde bg-white dark:bg-superficie text-texto-suave dark:text-noche-suave hover:border-verde dark:hover:border-menta hover:text-verde dark:hover:text-menta"}`}>
                 {c}
               </button>
             ))}
@@ -105,7 +105,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
 
         <ul className="mt-3 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
           {visible.length === 0 ? (
-            <li className="rounded-xl border border-dashed border-borde px-3 py-8 text-center text-sm text-texto-suave">
+            <li className="rounded-xl border border-dashed border-borde dark:border-noche-borde px-3 py-8 text-center text-sm text-texto-suave dark:text-noche-suave">
               No hay comercios que coincidan con el filtro.
             </li>
           ) : visible.map((r, i) => {
@@ -116,29 +116,29 @@ export function MapView({ retails }: { retails: Retail[] }) {
               <li key={rKey} className="list-card" style={{ "--i": i } as CSSProperties}>
                 <button type="button" aria-pressed={active} onClick={() => setSelectedKey(rKey)}
                   className={`w-full rounded-xl border p-3 text-left transition-colors ${
-                    active ? "border-verde/50 bg-verde/5" : "border-borde bg-white hover:border-verde/40"}`}>
+                    active ? "border-verde/50 dark:border-menta/50 bg-verde/5 dark:bg-menta/5" : "border-borde dark:border-noche-borde bg-white dark:bg-superficie hover:border-verde/40"}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold">{r.name}</p>
-                      {r.chain && <span className="mt-0.5 inline-block rounded bg-crema px-1.5 py-0.5 text-[10px] font-semibold text-texto-suave">{r.chain}</span>}
+                      {r.chain && <span className="mt-0.5 inline-block rounded bg-crema dark:bg-elevado px-1.5 py-0.5 text-[10px] font-semibold text-texto-suave dark:text-noche-suave">{r.chain}</span>}
                     </div>
-                    <span className="shrink-0 rounded-full bg-mostaza/40 px-2 py-0.5 text-[11px] font-bold tabular-nums text-verde-oscuro">
+                    <span className="shrink-0 rounded-full bg-mostaza/40 px-2 py-0.5 text-[11px] font-bold tabular-nums text-verde-oscuro dark:text-menta">
                       {formatDistance(distances[rKey])}
                     </span>
                   </div>
-                  <p className="mt-1 flex items-center gap-1 truncate text-xs text-texto-suave">
+                  <p className="mt-1 flex items-center gap-1 truncate text-xs text-texto-suave dark:text-noche-suave">
                     <MapPinIcon size={13} className="shrink-0" /> {retailAddress(r)}{r.zone ? ` · ${r.zone}` : ""}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px]">
                     {status && (
-                      <span className={`flex items-center gap-1 font-semibold ${status.open ? "text-verde" : "text-naranja-texto"}`}>
+                      <span className={`flex items-center gap-1 font-semibold ${status.open ? "text-verde dark:text-menta" : "text-naranja-texto dark:text-naranja-claro"}`}>
                         <span className={`size-1.5 rounded-full ${status.open ? "bg-verde" : "bg-naranja"}`} /> {status.label}
                       </span>
                     )}
-                    <span className="flex items-center gap-1 text-texto-suave">
+                    <span className="flex items-center gap-1 text-texto-suave dark:text-noche-suave">
                       <StarIcon size={12} filled /> {r.reviewsCount ? r.averageScore.toFixed(1).replace(".", ",") : "Sin opiniones"}
                     </span>
-                    <span className="flex items-center gap-1 text-texto-suave"><ClockIcon size={12} /> {scheduleRows(r)[0]?.hours}</span>
+                    <span className="flex items-center gap-1 text-texto-suave dark:text-noche-suave"><ClockIcon size={12} /> {scheduleRows(r)[0]?.hours}</span>
                   </div>
                 </button>
               </li>
@@ -148,26 +148,26 @@ export function MapView({ retails }: { retails: Retail[] }) {
       </section>
 
       <section aria-label="Mapa"
-        className="appear relative order-1 h-80 overflow-hidden rounded-2xl border border-borde bg-white sm:h-96 lg:order-2 lg:h-[calc(100dvh-14rem)] lg:min-h-[520px] [animation-delay:60ms]">
+        className="appear relative order-1 h-80 overflow-hidden rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie sm:h-96 lg:order-2 lg:h-[calc(100dvh-14rem)] lg:min-h-[520px] [animation-delay:60ms]">
         <RetailMap retails={visible} distances={distances} selectedId={selectedKey} onSelect={setSelectedKey} user={geo.coords} />
 
         {selected && (
-          <div className="appear absolute inset-x-3 bottom-3 z-[500] rounded-2xl border border-borde bg-white p-4 shadow-xl sm:inset-x-auto sm:left-4 sm:w-80">
+          <div className="appear absolute inset-x-3 bottom-3 z-[500] rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-4 shadow-xl sm:inset-x-auto sm:left-4 sm:w-80">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate font-titulo text-[15px] font-extrabold">{selected.name}</p>
-                <p className="flex items-center gap-1 truncate text-xs text-texto-suave">
+                <p className="flex items-center gap-1 truncate text-xs text-texto-suave dark:text-noche-suave">
                   <MapPinIcon size={13} /> {retailAddress(selected)}{selected.zone ? ` · ${selected.zone}` : ""}
                 </p>
               </div>
               <button type="button" aria-label="Cerrar tarjeta" onClick={() => setSelectedKey(null)}
-                className="grid size-9 place-items-center rounded-full text-texto-suave hover:bg-crema"><CloseIcon size={16} /></button>
+                className="grid size-9 place-items-center rounded-full text-texto-suave dark:text-noche-suave hover:bg-crema dark:hover:bg-elevado"><CloseIcon size={16} /></button>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
               <span className="rounded-full bg-mostaza/40 px-2 py-0.5 font-bold tabular-nums">{formatDistance(distances[keyOf(selected)])}</span>
-              {selected.chain && <span className="rounded-full bg-crema px-2 py-0.5 font-semibold text-texto-suave">{selected.chain}</span>}
+              {selected.chain && <span className="rounded-full bg-crema dark:bg-elevado px-2 py-0.5 font-semibold text-texto-suave dark:text-noche-suave">{selected.chain}</span>}
               {now && (
-                <span className={`font-semibold ${retailStatus(selected, now).open ? "text-verde" : "text-naranja-texto"}`}>
+                <span className={`font-semibold ${retailStatus(selected, now).open ? "text-verde dark:text-menta" : "text-naranja-texto dark:text-naranja-claro"}`}>
                   {retailStatus(selected, now).label}
                 </span>
               )}
@@ -179,7 +179,7 @@ export function MapView({ retails }: { retails: Retail[] }) {
                 <StoreIcon size={15} /> Ver comercio <ArrowRightIcon size={15} />
               </Link>
               <a href={directionsUrl(selected)} target="_blank" rel="noreferrer"
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-borde px-3 text-[13px] font-semibold hover:bg-crema">
+                className="flex h-10 items-center gap-1.5 rounded-lg border border-borde dark:border-noche-borde px-3 text-[13px] font-semibold hover:bg-crema dark:hover:bg-elevado">
                 <NavigationIcon size={15} /> Ir
               </a>
             </div>

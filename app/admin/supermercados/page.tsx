@@ -60,7 +60,7 @@ async function Retails({ searchParams }: { searchParams: Promise<RawSearchParams
               </td>
               <td className={cellClass}>{r.zone}</td>
               <td className={cellClass}>{r.dataSource ? <Pill>{dataSourceLabel(r.dataSource)}</Pill> : "—"}</td>
-              <td className={`${cellClass} text-[13px] text-texto-suave`}>{r.todayHours}</td>
+              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{r.todayHours}</td>
               <td className={cellClass}>
                 <div className="flex flex-wrap gap-1.5">
                   <RetailFormDialog retail={r} />

@@ -19,11 +19,11 @@ export function Pagination({ page, totalPages, total, basePath, params }: {
     return qs ? `${basePath}?${qs}` : basePath;
   };
 
-  const link = "inline-flex h-9 items-center rounded-lg border border-borde bg-white px-3 text-[13px] font-semibold text-verde hover:bg-crema";
-  const off = "inline-flex h-9 items-center rounded-lg border border-borde px-3 text-[13px] font-semibold text-texto-suave/60";
+  const link = "inline-flex h-9 items-center rounded-lg border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-3 text-[13px] font-semibold text-verde dark:text-menta hover:bg-crema dark:hover:bg-elevado";
+  const off = "inline-flex h-9 items-center rounded-lg border border-borde dark:border-noche-borde px-3 text-[13px] font-semibold text-texto-suave/60 dark:text-noche-suave/60";
 
   return (
-    <nav aria-label="Paginación" className="flex flex-wrap items-center justify-between gap-3 text-sm text-texto-suave">
+    <nav aria-label="Paginación" className="flex flex-wrap items-center justify-between gap-3 text-sm text-texto-suave dark:text-noche-suave">
       <span>{total} {total === 1 ? "resultado" : "resultados"} · página {page} de {totalPages}</span>
       <div className="flex gap-2">
         {page > 1

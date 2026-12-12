@@ -64,10 +64,10 @@ async function Reports({ searchParams }: { searchParams: Promise<RawSearchParams
           {view.items.map((r) => (
             <tr key={r.id} className={rowClass}>
               <th scope="row" className={`${cellClass} font-semibold`}>{r.productName}</th>
-              <td className={`${cellClass} text-[13px] text-texto-suave`}>{r.retailName}</td>
+              <td className={`${cellClass} text-[13px] text-texto-suave dark:text-noche-suave`}>{r.retailName}</td>
               <td className={cellClass}>{r.currentValue === null ? "Sin precio" : formatMoney(r.currentValue)}</td>
               <td className={cellClass}><Badge tone="mustard">{formatMoney(r.newValue)}</Badge></td>
-              <td className={`${cellClass} max-w-64 text-[13px] text-texto-suave`}>
+              <td className={`${cellClass} max-w-64 text-[13px] text-texto-suave dark:text-noche-suave`}>
                 {r.description || "—"} · {r.userName}, {formatWhen(r.createdAt)}
               </td>
               <td className={cellClass}><Badge tone={statusTone[r.status]}>{REPORT_STATUS_LABEL[r.status]}</Badge></td>

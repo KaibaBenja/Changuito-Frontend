@@ -38,8 +38,8 @@ export function ConfirmButton({ label = "Eliminar", title, description, confirmL
       <button type="button" className={btnRowDanger} onClick={() => { setError(null); setOpen(true); }}>{label}</button>
       <Modal open={open} onClose={() => !pending && setOpen(false)} labelledBy={titleId} role="alertdialog">
         <h2 id={titleId} className="font-titulo text-xl font-extrabold">{title}</h2>
-        <p className="text-sm text-texto-suave">{description}</p>
-        {error && <p role="alert" className="text-sm font-semibold text-naranja-texto">{error}</p>}
+        <p className="text-sm text-texto-suave dark:text-noche-suave">{description}</p>
+        {error && <p role="alert" className="text-sm font-semibold text-naranja-texto dark:text-naranja-claro">{error}</p>}
         <div className="flex flex-wrap justify-end gap-2.5">
           <button type="button" onClick={() => setOpen(false)} disabled={pending} className={btnSecondary}>Cancelar</button>
           <button type="button" onClick={confirm} disabled={pending}

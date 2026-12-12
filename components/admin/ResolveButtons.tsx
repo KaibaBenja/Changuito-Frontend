@@ -32,7 +32,7 @@ export function ResolveButtons({ accept, reject }: {
         <button type="button" disabled={pending} onClick={() => run(accept)} className={btnRowOk}>Aceptar</button>
         <button type="button" disabled={pending} onClick={() => run(reject)} className={btnRowDanger}>Rechazar</button>
       </div>
-      {error && <span role="alert" className="max-w-52 text-xs font-medium text-naranja-texto">{error}</span>}
+      {error && <span role="alert" className="max-w-52 text-xs font-medium text-naranja-texto dark:text-naranja-claro">{error}</span>}
     </div>
   );
 }

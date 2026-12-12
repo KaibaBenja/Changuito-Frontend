@@ -213,11 +213,11 @@ export function GuestComparatorView({
       <div className="appear flex flex-col gap-3">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-naranja-texto">Sin necesidad de iniciar sesión</p>
+            <p className="text-sm font-semibold text-naranja-texto dark:text-naranja-claro">Sin necesidad de iniciar sesión</p>
             <h1 className="font-titulo text-[32px] font-extrabold leading-tight">
               {step === "lista" ? "Armá tu lista y compará" : "Comparación de precios"}
             </h1>
-            <p className="mt-1 text-sm text-texto-suave">
+            <p className="mt-1 text-sm text-texto-suave dark:text-noche-suave">
               {entries.length === 0
                 ? "Elegí productos del catálogo real de Corrientes para ver en qué supermercado te conviene comprar."
                 : `${plural(entries.length, "producto", "productos")} · ${plural(totalUnits, "artículo", "artículos")} · ${plural(retails.length, "comercio", "comercios")}`}
@@ -229,7 +229,7 @@ export function GuestComparatorView({
               <button
                 type="button"
                 onClick={() => setSaveOpen(true)}
-                className="flex h-12 items-center gap-2 rounded-xl border border-borde bg-white px-4 text-sm font-semibold text-verde hover:bg-crema"
+                className="flex h-12 items-center gap-2 rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4 text-sm font-semibold text-verde dark:text-menta hover:bg-crema dark:hover:bg-elevado"
               >
                 Guardar lista
               </button>
@@ -323,12 +323,12 @@ export function GuestComparatorView({
             {/* Productos en la lista */}
             <section
               aria-labelledby="productos-lista-rapida"
-              className="appear overflow-hidden rounded-2xl border border-borde bg-white [animation-delay:120ms]"
+              className="appear overflow-hidden rounded-2xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie [animation-delay:120ms]"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-borde px-4 py-3.5">
+              <div className="flex items-center justify-between gap-3 border-b border-borde dark:border-noche-borde px-4 py-3.5">
                 <h2 id="productos-lista-rapida" className="flex items-center gap-2 font-titulo text-base font-extrabold">
                   Productos en tu lista
-                  <span className="rounded-full bg-crema px-2 py-0.5 text-xs font-semibold text-texto-suave">
+                  <span className="rounded-full bg-crema dark:bg-elevado px-2 py-0.5 text-xs font-semibold text-texto-suave dark:text-noche-suave">
                     {entries.length}
                   </span>
                 </h2>
@@ -336,7 +336,7 @@ export function GuestComparatorView({
                   <button
                     type="button"
                     onClick={() => setClearOpen(true)}
-                    className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-texto-suave hover:text-naranja-texto"
+                    className="flex h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-texto-suave dark:text-noche-suave hover:text-naranja-texto dark:hover:text-naranja-claro"
                   >
                     <TrashIcon size={15} /> Vaciar lista
                   </button>
@@ -347,7 +347,7 @@ export function GuestComparatorView({
                 <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
                   <Changuito state="idle" className="h-auto w-28" />
                   <p className="font-bold">Tu changuito está vacío</p>
-                  <p className="text-sm text-texto-suave">
+                  <p className="text-sm text-texto-suave dark:text-noche-suave">
                     Buscá productos en el panel de la derecha para armar tu lista y comparar precios al instante.
                   </p>
                 </div>
@@ -358,21 +358,21 @@ export function GuestComparatorView({
                     return (
                       <li
                         key={product.id}
-                        className="row-in group flex flex-wrap items-center gap-3 border-b border-borde/70 px-4 py-3 last:border-0 hover:bg-crema/40 sm:flex-nowrap sm:gap-4"
+                        className="row-in group flex flex-wrap items-center gap-3 border-b border-borde/70 dark:border-noche-borde/70 px-4 py-3 last:border-0 hover:bg-crema/40 dark:hover:bg-elevado/40 sm:flex-nowrap sm:gap-4"
                       >
                         <ProductThumb product={product} />
                         <div className="min-w-0 flex-1 basis-[calc(100%-4.5rem)] sm:basis-auto">
                           <p className="truncate text-sm font-semibold">{product.name}</p>
-                          <p className="truncate text-xs text-texto-suave">
+                          <p className="truncate text-xs text-texto-suave dark:text-noche-suave">
                             {product.brand} · {product.unitOfMeasurement}
                           </p>
-                          <p className="mt-0.5 text-xs text-verde sm:hidden">
+                          <p className="mt-0.5 text-xs text-verde dark:text-menta sm:hidden">
                             {price ? `desde ${formatPrice(price)}` : "Sin precio"}
                           </p>
                         </div>
                         <div className="hidden w-24 text-right sm:block">
                           <p className="text-sm font-medium tabular-nums">{price ? formatPrice(price) : "—"}</p>
-                          <p className="text-[11px] text-texto-suave">mejor precio</p>
+                          <p className="text-[11px] text-texto-suave dark:text-noche-suave">mejor precio</p>
                         </div>
                         <div className="ml-15 sm:ml-0">
                           <QuantityStepper
@@ -385,13 +385,13 @@ export function GuestComparatorView({
                           <p className="text-sm font-bold tabular-nums">
                             {price ? formatPrice(price * amount) : "—"}
                           </p>
-                          <p className="text-[11px] text-texto-suave">subtotal</p>
+                          <p className="text-[11px] text-texto-suave dark:text-noche-suave">subtotal</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => removeProduct(product.id)}
                           aria-label={`Quitar ${product.name}`}
-                          className="grid size-10 place-items-center rounded-[10px] text-naranja-texto hover:bg-crema md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100"
+                          className="grid size-10 place-items-center rounded-[10px] text-naranja-texto dark:text-naranja-claro hover:bg-crema dark:hover:bg-elevado md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100"
                         >
                           <TrashIcon size={17} />
                         </button>
@@ -414,14 +414,14 @@ export function GuestComparatorView({
               onAdd={addProduct}
               onToast={showToast}
             />
-            <p className="rounded-2xl border border-mostaza/50 bg-mostaza/15 p-4 text-xs leading-relaxed text-texto-suave">
-              <strong className="block text-sm text-verde">¿Querés guardar esta lista?</strong>
+            <p className="rounded-2xl border border-mostaza/50 bg-mostaza/15 p-4 text-xs leading-relaxed text-texto-suave dark:text-noche-suave">
+              <strong className="block text-sm text-verde dark:text-menta">¿Querés guardar esta lista?</strong>
               Podés armar y comparar sin cuenta. Solo necesitás registrarte para guardar listas, crear categorías personales, dejar reseñas o reportar precios.
             </p>
           </div>
         </div>
       ) : entries.length === 0 ? (
-        <div className="appear flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-[#C9B79F] bg-white px-6 py-10 text-center">
+        <div className="appear flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-[#C9B79F] dark:border-noche-borde bg-white dark:bg-superficie px-6 py-10 text-center">
           <Changuito state="idle" className="h-auto w-32" />
           <p className="text-[17px] font-bold">Todavía no hay productos para comparar</p>
           <button
@@ -435,10 +435,10 @@ export function GuestComparatorView({
       ) : (
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-texto-suave">
+            <p className="text-sm text-texto-suave dark:text-noche-suave">
               {activeComparing ? "Actualizando precios…" : "Ordenados por cobertura y total más económico."}
             </p>
-            <div role="tablist" aria-label="Tipo de comparación" className="flex rounded-xl border border-borde bg-white p-1">
+            <div role="tablist" aria-label="Tipo de comparación" className="flex rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie p-1">
               {([["comercio", "Por comercio"], ["producto", "Producto por producto"]] as const).map(([value, label]) => (
                 <button
                   key={value}
@@ -447,7 +447,7 @@ export function GuestComparatorView({
                   aria-selected={mode === value}
                   onClick={() => setMode(value)}
                   className={`h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
-                    mode === value ? "bg-verde text-white" : "text-texto-suave hover:text-verde"
+                    mode === value ? "bg-verde text-white" : "text-texto-suave dark:text-noche-suave hover:text-verde dark:hover:text-menta"
                   }`}
                 >
                   {label}
@@ -541,7 +541,7 @@ export function GuestComparatorView({
             >
               {derived.warnings.map((warning, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <AlertIcon size={16} className="mt-0.5 shrink-0 text-naranja-texto" />
+                  <AlertIcon size={16} className="mt-0.5 shrink-0 text-naranja-texto dark:text-naranja-claro" />
                   <span>{warning}</span>
                 </li>
               ))}
@@ -567,7 +567,7 @@ export function GuestComparatorView({
             />
           </Suspense>
 
-          <p className="text-xs text-texto-suave">
+          <p className="text-xs text-texto-suave dark:text-noche-suave">
             Fuentes: SEPA, API y carga manual. Los productos discontinuados se excluyen automáticamente.
           </p>
         </div>
@@ -588,12 +588,12 @@ export function GuestComparatorView({
       <Modal open={clearOpen} onClose={() => setClearOpen(false)} labelledBy="vaciar-rapida-titulo" role="alertdialog">
         <Changuito state="private" className="mx-auto h-auto w-24" />
         <h2 id="vaciar-rapida-titulo" className="font-titulo text-xl font-extrabold">¿Vaciar tu lista?</h2>
-        <p className="leading-relaxed text-texto-suave">Se quitan todos los productos seleccionados.</p>
+        <p className="leading-relaxed text-texto-suave dark:text-noche-suave">Se quitan todos los productos seleccionados.</p>
         <div className="flex flex-wrap justify-end gap-2.5">
           <button
             type="button"
             onClick={() => setClearOpen(false)}
-            className="h-11.5 rounded-[10px] border border-borde bg-white px-4.5 text-sm font-semibold hover:bg-crema"
+            className="h-11.5 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4.5 text-sm font-semibold hover:bg-crema dark:hover:bg-elevado"
           >
             Cancelar
           </button>
@@ -616,12 +616,12 @@ export function GuestComparatorView({
       <Modal open={authPrompt !== null} onClose={() => setAuthPrompt(null)} labelledBy="requiere-cuenta-titulo">
         <Changuito state="idle" className="mx-auto h-auto w-24" />
         <h2 id="requiere-cuenta-titulo" className="font-titulo text-xl font-extrabold">Necesitás iniciar sesión</h2>
-        <p className="leading-relaxed text-texto-suave">{authPrompt}</p>
+        <p className="leading-relaxed text-texto-suave dark:text-noche-suave">{authPrompt}</p>
         <div className="flex flex-wrap justify-end gap-2.5">
           <button
             type="button"
             onClick={() => setAuthPrompt(null)}
-            className="h-11 rounded-[10px] border border-borde bg-white px-4 text-sm font-semibold hover:bg-crema"
+            className="h-11 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4 text-sm font-semibold hover:bg-crema dark:hover:bg-elevado"
           >
             Ahora no
           </button>
@@ -698,9 +698,9 @@ function ComparisonResults({
         products={products}
         onReport={handleReport}
       />
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-borde bg-white px-4 py-3">
-        <p className="text-sm text-texto-suave">El total de cada comercio suma solo los productos que tienen precio.</p>
-        <Link href="/mapa" className="flex h-10 items-center gap-1.5 text-sm font-semibold text-verde hover:underline">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4 py-3">
+        <p className="text-sm text-texto-suave dark:text-noche-suave">El total de cada comercio suma solo los productos que tienen precio.</p>
+        <Link href="/mapa" className="flex h-10 items-center gap-1.5 text-sm font-semibold text-verde dark:text-menta hover:underline">
           <MapPinIcon size={16} /> Ver comercios en el mapa
         </Link>
       </div>
@@ -747,7 +747,7 @@ function SaveDraftModal({
         <h2 id={`${ids}-guest-titulo`} className="font-titulo text-[22px] font-extrabold">
           Guardá tu lista en Changuito
         </h2>
-        <p className="text-sm leading-relaxed text-texto-suave">
+        <p className="text-sm leading-relaxed text-texto-suave dark:text-noche-suave">
           Creá una cuenta gratis o iniciá sesión para guardar tus listas, armar categorías personalizadas, publicar reseñas y reportar precios.
           Tu lista actual queda guardada en este navegador para que no la pierdas.
         </p>
@@ -755,13 +755,13 @@ function SaveDraftModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-11 rounded-[10px] border border-borde bg-white px-4 text-sm font-semibold hover:bg-crema"
+            className="h-11 rounded-[10px] border border-borde dark:border-noche-borde bg-white dark:bg-superficie px-4 text-sm font-semibold hover:bg-crema dark:hover:bg-elevado"
           >
             Seguir sin cuenta
           </button>
           <Link
             href="/login"
-            className="flex h-11 items-center rounded-[10px] border border-verde/30 bg-white px-4 text-sm font-semibold text-verde hover:bg-crema"
+            className="flex h-11 items-center rounded-[10px] border border-verde/30 dark:border-menta/30 bg-white dark:bg-superficie px-4 text-sm font-semibold text-verde dark:text-menta hover:bg-crema dark:hover:bg-elevado"
           >
             Iniciar sesión
           </Link>
@@ -822,7 +822,7 @@ function SaveDraftModal({
               setName(e.target.value);
               setError(null);
             }}
-            className="h-12 w-full rounded-xl border border-borde px-3.5 outline-verde focus:outline-2"
+            className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde dark:outline-menta focus:outline-2"
           />
         </Field>
         <Field id={`${ids}-precio`} label="Precio de referencia" hint="Cuánto esperás gastar. Te sirve para comparar.">
@@ -835,7 +835,7 @@ function SaveDraftModal({
               setPrice(e.target.value);
               setError(null);
             }}
-            className="h-12 w-full rounded-xl border border-borde px-3.5 outline-verde focus:outline-2"
+            className="h-12 w-full rounded-xl border border-borde dark:border-noche-borde px-3.5 outline-verde dark:outline-menta focus:outline-2"
           />
         </Field>
         <ModalButtons onCancel={onClose} submitLabel={pending ? "Guardando…" : "Guardar lista"} pending={pending} />
