@@ -5,7 +5,7 @@ export default function NotFound() {
     <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-20 text-center">
       <span className="font-titulo text-6xl font-extrabold text-mostaza">404</span>
       <h1 className="font-titulo text-2xl font-extrabold">Esta página no está en la góndola</h1>
-      <p className="max-w-md text-texto-suave">
+      <p className="max-w-md text-texto-suave dark:text-noche-suave">
         Puede que la dirección esté mal escrita o que la página ya no exista.
       </p>
       <Link

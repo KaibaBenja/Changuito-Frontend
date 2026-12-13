@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Modo oscuro: se activa con la clase "dark" en <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   /* Colores de Changuito */
   --color-verde: #085A2E;
@@ -12,6 +15,17 @@
   --color-texto-suave: #56625A;
   --color-borde: #DED2C4;
 
+  /* Modo oscuro */
+  --color-noche: #141B16;
+  --color-superficie: #1D2620;
+  --color-elevado: #29342C;
+  --color-sombra: #0D120F;
+  --color-noche-borde: #3A473D;
+  --color-noche-texto: #ECE6DC;
+  --color-noche-suave: #A9B4AB;
+  --color-menta: #74D29C;
+  --color-naranja-claro: #F29B66;
+
   /* Tipografías */
   --font-sans: var(--font-inter), sans-serif;
   --font-titulo: var(--font-jakarta), sans-serif;
@@ -20,4 +34,128 @@
 body {
   background: var(--color-crema);
   color: var(--color-texto);
+}
+
+.dark { color-scheme: dark; }
+.dark body {
+  background: var(--color-noche);
+  color: var(--color-noche-texto);
+}
+
+/* Animación de Changuito (login) */
+.cart-idle, .cart-happy { transform-origin: 54% 86%; }
+.cart-idle { animation: cart-sway 4.8s ease-in-out infinite; }
+.cart-happy { animation: cart-hop .65s ease-out .25s; }
+.cart-look { animation: cart-look 6.8s ease-in-out infinite; }
+.cart-blink { animation: cart-blink 5.1s ease-in-out infinite; }
+.cart-leg {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform .38s ease-in-out, filter .38s ease-in-out;
+}
+/* Animación de Celebración */
+.cart-eyes-close { animation: cart-eyes-close .22s ease-in forwards; }
+.cart-eyes-fade { animation: cart-eyes-fade .25s ease-out forwards; }
+.cart-happy-eyes { animation: cart-happy-eyes .25s ease-out both; }
+.cart-happy-eyes-late { animation-delay: .18s; }
+/* Animación de Privacidad*/
+.cart-eyes-shut { animation: cart-eyes-close .18s ease-in forwards; }
+.cart-closed-in { animation: cart-closed-in .12s ease-out both; }
+.cart-closed-in-late { animation-delay: .14s; }
+.cart-eyes-fade-fast { animation: cart-eyes-fade .12s ease-out forwards; }
+.cart-blink.cart-eyes-open { animation: cart-eyes-open .2s ease-out, cart-blink 5.1s ease-in-out .2s infinite; }
+@keyframes cart-sway { 50% { transform: translateY(-10px) rotate(1deg); } }
+@keyframes cart-hop { 38% { transform: translateY(-47px) rotate(-2deg); } 70% { transform: scaleY(.98); } }
+@keyframes cart-look { 0%, 16%, 100% { transform: translateX(0); } 38%, 60% { transform: translateX(-166px); } 79%, 88% { transform: translateX(-76px); } }
+@keyframes cart-blink { 0%, 43%, 49%, 91%, 97%, 100% { transform: scaleY(1); } 46%, 94% { transform: scaleY(.06); } }
+@keyframes cart-eyes-close { 80% { transform: scaleY(.06); opacity: 1; } 100% { transform: scaleY(.06); opacity: 0; } }
+@keyframes cart-eyes-fade { to { opacity: 0; } }
+@keyframes cart-eyes-open { from { transform: scaleY(.06); } to { transform: scaleY(1); } }
+@keyframes cart-closed-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cart-happy-eyes { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-idle, .cart-happy, .cart-look, .cart-blink { animation: none; }
+  .cart-leg { transition: none; }
+  .cart-happy-eyes, .cart-closed-in, .cart-blink.cart-eyes-open { animation: none; }
+  .cart-eyes-close, .cart-eyes-fade, .cart-eyes-shut, .cart-eyes-fade-fast { display: none; }
+}
+
+/* ---------- Animaciones de las vistas (mismo estilo que Changuito) ---------- */
+/* Entrada suave: sube un poco y aparece */
+.appear { animation: appear .45s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* Tarjetas de listas: entran escalonadas y se elevan al pasar el mouse */
+.list-card {
+  animation: appear .45s cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: calc(120ms + var(--i, 0) * 60ms);
+}
+.list-card > article { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.list-card > article:hover {
+  transform: translateY(-3px);
+  border-color: #085A2E;
+  box-shadow: 0 10px 24px rgba(8, 90, 46, .12);
+}
+.dark .list-card > article:hover { border-color: var(--color-menta); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+.list-card-icon { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.list-card > article:hover .list-card-icon { transform: rotate(-8deg) scale(1.08); }
+.list-card-out { animation: card-out .26s ease-in forwards; }
+
+/* Botón principal: pequeño rebote al pasar el mouse */
+.btn-pop { transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), background-color .15s; }
+.btn-pop:hover { transform: translateY(-2px); }
+.btn-pop:active { transform: translateY(0) scale(.98); }
+
+/* Modal: el fondo se oscurece y la tarjeta aparece con un pequeño salto */
+.modal::backdrop { background: rgba(36, 49, 41, .45); animation: fade-in .2s ease both; }
+.modal[open] { animation: modal-in .28s cubic-bezier(.2, .9, .3, 1.2) both; }
+.modal[data-closing] { animation: modal-out .18s ease-in both; }
+.modal[data-closing]::backdrop { animation: fade-out .18s ease-in both; }
+
+/* Aviso inferior */
+.toast { animation: toast-in .35s cubic-bezier(.2, .9, .3, 1.2) both; }
+
+@keyframes appear { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@keyframes card-out { to { opacity: 0; transform: scale(.92); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+@keyframes modal-out { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 16px); } to { transform: translate(-50%, 0); } }
+.toast { transform: translateX(-50%); }
+
+/* ---------- Detalle de lista, comparación y mapa ---------- */
+/* Fila nueva en la lista de productos */
+.row-in { animation: appear .3s cubic-bezier(.2, .8, .2, 1) both; }
+/* Barras (presupuesto, calificaciones) que crecen al aparecer */
+.bar-grow { animation: bar-grow .6s ease-out both; transform-origin: left; transition: width .4s ease; }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+
+/* Marcadores del mapa (Leaflet) */
+.store-marker {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50% 50% 50% 4px; transform: rotate(-45deg);
+  background: #085A2E; color: #fff; border: 2px solid #fff;
+  box-shadow: 0 4px 10px rgba(8, 90, 46, .35);
+  transition: background-color .2s, transform .2s;
+}
+.store-marker svg { transform: rotate(45deg); }
+.store-marker--active { background: #DD6E3D; transform: rotate(-45deg) scale(1.15); }
+.user-marker {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #DD6E3D; border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(221, 110, 61, .25);
+}
+.leaflet-container { font-family: var(--font-inter), sans-serif; }
+/* Mapa en modo oscuro: solo se invierten las baldosas, los marcadores y controles quedan como están */
+.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9); }
+.dark .leaflet-container { background: var(--color-sombra); }
+.dark .leaflet-popup-content-wrapper, .dark .leaflet-popup-tip { background: var(--color-superficie); color: var(--color-noche-texto); }
+.dark .leaflet-bar a { background: var(--color-superficie); color: var(--color-noche-texto); border-color: var(--color-noche-borde); }
+.dark .leaflet-bar a:hover { background: var(--color-elevado); }
+
+@media (prefers-reduced-motion: reduce) {
+  .appear, .list-card, .list-card-out, .modal[open], .modal[data-closing], .modal::backdrop, .toast, .row-in, .bar-grow { animation: none; }
+  .list-card > article, .list-card-icon, .btn-pop { transition: none; }
+  .list-card > article:hover, .btn-pop:hover { transform: none; }
 }

@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+*-output.txt
+build-verify.txt
+diff_*.txt
+tsc-output.txt
